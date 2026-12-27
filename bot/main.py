@@ -4,7 +4,7 @@ import asyncio
 from urllib.parse import urlparse
 
 from aiogram import Bot, Dispatcher, Router
-from aiogram.filters import CommandStart
+from aiogram.filters import Command, CommandStart
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
 
 from backend.app.core.config import Settings
@@ -29,7 +29,11 @@ async def main():
     if url.scheme != "https" or not url.netloc:
         raise ValueError("Для Telegram Mini App требуется HTTPS в WEBAPP_URL")
     container = create_container(settings.database_url)
-    services = Services(container)
+    services = Services(
+        container,
+        billing_enabled=settings.billing_enabled,
+        billing_test_mode=settings.billing_test_mode,
+    )
     router = Router()
 
     @router.message(CommandStart())
@@ -49,6 +53,23 @@ async def main():
             ]
         )
         await message.answer("Привет! Изучайте английский в удобном темпе.", reply_markup=keyboard)
+
+    @router.message(Command("subscription"))
+    async def subscription(message: Message):
+        if message.chat.type != "private" or message.from_user is None:
+            return
+        user = message.from_user
+        account = await services.users.telegram(user.id, user.full_name)
+        status = await services.billing.status(account.id)
+        if not status.enabled:
+            await message.answer("Тренажёр пока доступен бесплатно.")
+            return
+        until = status.access_until.strftime("%d.%m.%Y") if status.access_until else "—"
+        if status.allowed:
+            text = "Пробный период" if status.state == "trial" else "Подписка активна"
+            await message.answer(f"{text}. Доступ до {until} (UTC).")
+        else:
+            await message.answer("Срок доступа истёк. Ваши результаты сохранены.")
 
     dispatcher = Dispatcher()
     dispatcher.include_router(router)

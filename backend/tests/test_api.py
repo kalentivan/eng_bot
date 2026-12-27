@@ -478,3 +478,108 @@ def test_oidc_signature_and_nonce():
         validate_identity(token, {"keys": [data]}, "12345", "wrong-nonce")
     with pytest.raises(InvalidAuth):
         validate_identity(token, {"keys": [data]}, "wrong-audience", "login-nonce")
+
+
+def test_web_subscription_preserves_trial_and_refund(database, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+    from urllib.parse import parse_qs, urlparse
+    from uuid import UUID
+
+    from backend.app.auth import web_login
+    from backend.app.auth.security import TelegramIdentity, issue_token
+    from backend.app.billing.repository import PaymentRepository
+    from backend.app.billing.robokassa import Robokassa
+    from backend.app.billing.service import BillingService, add_months
+
+    settings = Settings(
+        app_env="production",
+        database_url=database,
+        session_secret="test" * 12,
+        billing_enabled=True,
+        billing_web_origin="https://pay.example.test",
+        webapp_url="https://mini.example.test",
+        telegram_login_client_id="123456",
+        telegram_login_client_secret="test-oidc-secret",
+        robokassa_merchant_login="test-shop",
+        robokassa_password1="test-password-1",
+        robokassa_password2="test-password-2",
+        dev_auth=False,
+    )
+    telegram_id = 100_000_000 + uuid4().int % 1_000_000_000
+
+    async def exchange(settings, code, claims):
+        assert code == "test-code"
+        assert claims["nonce"] and claims["verifier"]
+        return TelegramIdentity(id=telegram_id, first_name="Тест")
+
+    monkeypatch.setattr(web_login, "exchange", exchange)
+    with TestClient(create_app(settings), base_url=settings.billing_web_origin) as client:
+        start = client.get("/api/v1/auth/web/start", follow_redirects=False)
+        assert start.status_code == 303
+        assert urlparse(start.headers["location"]).netloc == "oauth.telegram.org"
+        query = parse_qs(urlparse(start.headers["location"]).query)
+        assert query["code_challenge_method"] == ["S256"]
+        assert "HttpOnly" in start.headers["set-cookie"]
+        callback = "/api/v1/auth/web/callback"
+        assert (
+            client.get(callback, params={"state": "forged", "code": "test-code"}).status_code == 401
+        )
+        result = client.get(
+            callback,
+            params={"state": query["state"][0], "code": "test-code"},
+            follow_redirects=False,
+        )
+        assert result.status_code == 303
+        assert result.headers["location"] == settings.billing_web_origin + "/"
+        session = client.post(
+            "/api/v1/auth/web/session", headers={"Origin": settings.billing_web_origin}
+        )
+        assert session.status_code == 200, session.text
+        assert session.json()["user"]["channel"] == "web"
+        headers = {"Authorization": f"Bearer {session.json()['access_token']}"}
+        uid = UUID(session.json()["user"]["id"])
+        status = "/api/v1/billing/status"
+        trial = client.get(status, headers=headers).json()
+        assert trial["state"] == "trial" and trial["can_purchase"]
+        assert (
+            client.get(
+                "/api/v1/billing/plans", headers={**headers, "Host": "mini.example.test"}
+            ).status_code
+            == 403
+        )
+        mini = {"Authorization": f"Bearer {issue_token(uid, 'test' * 12, 3600, 'telegram')}"}
+        assert not client.get(status, headers=mini).json()["can_purchase"]
+        order = client.post(
+            "/api/v1/billing/orders",
+            headers=headers,
+            json={"request_id": str(uuid4()), "plan_code": "year"},
+        ).json()
+        invoice = parse_qs(urlparse(order["checkout_url"]).query)["InvId"][0]
+        notice = {
+            "OutSum": "3900.00",
+            "InvId": invoice,
+            "SignatureValue": Robokassa.digest("3900.00", invoice, "test-password-2"),
+        }
+        url = "/api/v1/billing/robokassa/result"
+        assert client.post(url, data=notice).status_code == 200
+        access = client.get(status, headers=mini).json()
+        assert datetime.fromisoformat(access["access_until"]) == add_months(
+            datetime.fromisoformat(trial["access_until"]), 12
+        )
+
+        async def refund():
+            container = create_container(database)
+            try:
+                repo = container.get_repository(PaymentRepository)
+                # Боевой платёж не учитывается тестовым сервисом.
+                test = await BillingService(repo, True, True).status(uid)
+                assert test.state == "trial"
+                await repo.refund(int(invoice), datetime.now(UTC))
+                await repo.refund(int(invoice), datetime.now(UTC) + timedelta(seconds=1))
+            finally:
+                await container.close()
+
+        asyncio.run(refund())
+        assert client.post(url, data=notice).status_code == 200
+        assert client.get(status, headers=mini).json()["access_until"] == trial["access_until"]
+        assert client.get(status, headers=mini).json()["state"] == "trial"
