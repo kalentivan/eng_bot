@@ -12,8 +12,22 @@ x-backend: &backend
     TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
     WEBAPP_URL: ${WEBAPP_URL:-}
     CONTENT_DIR: /workspace/content
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    LOG_FORMAT: json
+    HEALTH_LOG_MODE: "off"
+    S3_ENABLED: "true"
+    S3_ENDPOINT_URL: http://minio:9000
+    S3_BUCKET: eng-materials
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Укажите S3_ACCESS_KEY в .env}
+    S3_SECRET_KEY: ${S3_SECRET_KEY:?Укажите S3_SECRET_KEY в .env}
+x-logging: &docker-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 services:
   postgres:
+    logging: *docker-logging
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: eng
@@ -27,11 +41,14 @@ services:
       timeout: 3s
       retries: 20
   migrate:
+    logging: *docker-logging
     <<: *backend
     depends_on:
       postgres: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
     command: ["sh", "-c", "alembic upgrade head && python -m app.core.seed"]
   api:
+    logging: *docker-logging
     <<: *backend
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -43,6 +60,7 @@ services:
       timeout: 4s
       retries: 20
   frontend:
+    logging: *docker-logging
     build:
       context: .
       dockerfile: frontend/Dockerfile
@@ -51,12 +69,76 @@ services:
     ports:
       - "127.0.0.1:${WEB_PORT:-8080}:80"
   bot:
+    logging: *docker-logging
     <<: *backend
     depends_on:
       migrate: {condition: service_completed_successfully}
     command: ["python", "-m", "bot.main"]
+  minio:
+    logging: *docker-logging
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Укажите MINIO_ROOT_USER в .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Укажите MINIO_ROOT_PASSWORD в .env}
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+  minio-init:
+    logging: *docker-logging
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    depends_on:
+      minio: {condition: service_started}
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Укажите MINIO_ROOT_USER в .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Укажите MINIO_ROOT_PASSWORD в .env}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Укажите S3_ACCESS_KEY в .env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Укажите S3_SECRET_KEY в .env}
+    entrypoint: ["/bin/sh", "/setup/init.sh"]
+    volumes:
+      - ./infra/minio:/setup:ro
+  loki:
+    logging: *docker-logging
+    image: grafana/loki:3.5.0
+    command: ["-config.file=/etc/loki/config.yaml"]
+    volumes:
+      - ./infra/loki/config.yaml:/etc/loki/config.yaml:ro
+      - loki-data:/loki
+  promtail:
+    logging: *docker-logging
+    image: grafana/promtail:3.5.0
+    command: ["-config.file=/etc/promtail/config.yaml"]
+    depends_on:
+      loki: {condition: service_started}
+    volumes:
+      - ./infra/promtail/config.yaml:/etc/promtail/config.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - promtail-positions:/positions
+  grafana:
+    logging: *docker-logging
+    image: grafana/grafana:12.1.1
+    depends_on:
+      loki: {condition: service_started}
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Укажите GRAFANA_ADMIN_PASSWORD в .env}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
 volumes:
   pgdata:
+  minio-data:
+  loki-data:
+  promtail-positions:
+  grafana-data:
 
 secrets:
   metaorm_token:
