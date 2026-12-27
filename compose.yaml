@@ -16,15 +16,13 @@ x-backend: &backend
     LOG_FORMAT: json
     HEALTH_LOG_MODE: "off"
     AI_PROVIDER: ${AI_PROVIDER:-disabled}
-    AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
-    AI_API_KEY: ${AI_API_KEY:-}
-    AI_MODEL: ${AI_MODEL:-}
+    LITELLM_BASE_URL: http://litellm:4000/v1
+    LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+    LLM_MODEL: ${LLM_MODEL:-openrouter/google/gemini-2.5-flash-lite}
     AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-20}
     AI_MINUTE_LIMIT: ${AI_MINUTE_LIMIT:-6}
-    STT_ENABLED: ${STT_ENABLED:-false}
-    STT_BASE_URL: ${STT_BASE_URL:-https://api.openai.com/v1}
-    STT_API_KEY: ${STT_API_KEY:-}
-    STT_MODEL: ${STT_MODEL:-whisper-1}
+    STT_ENABLED: ${STT_ENABLED:-true}
+    STT_MODEL_PATH: /opt/models/vosk-model-small-ru-0.22
     TTS_ENABLED: ${TTS_ENABLED:-true}
     WRITTEN_LIMIT_SECONDS: ${WRITTEN_LIMIT_SECONDS:-5}
     S3_ENABLED: "true"
@@ -42,6 +40,24 @@ x-minio: &minio
   build:
     context: infra/minio
 services:
+  litellm:
+    # Не запускается в деморежиме, не имеет внешних портов или БД.
+    profiles: [llm]
+    image: ghcr.io/berriai/litellm:v1.112.3
+    logging: *docker-logging
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--host", "0.0.0.0"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-openrouter/google/gemini-2.5-flash-lite}
+      LLM_API_BASE: ${LLM_API_BASE:-https://openrouter.ai/api/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+    volumes:
+      - ./infra/litellm/config.yaml:/app/config.yaml:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
   postgres:
     logging: *docker-logging
     image: postgres:17-alpine

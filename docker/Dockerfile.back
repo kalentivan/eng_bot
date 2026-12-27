@@ -3,7 +3,12 @@ FROM python:3.14-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
 WORKDIR /workspace
 ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 PATH="/workspace/.venv/bin:$PATH" PYTHONPATH="/workspace"
-RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates espeak-ng && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates espeak-ng ffmpeg curl unzip && rm -rf /var/lib/apt/lists/*
+# Версия и контрольная сумма модели фиксированы; после сборки сеть для STT не нужна.
+RUN mkdir -p /opt/models && \
+    curl -fsSL --retry 3 https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip -o /tmp/vosk.zip && \
+    echo "961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4  /tmp/vosk.zip" | sha256sum -c - && \
+    unzip -q /tmp/vosk.zip -d /opt/models && rm /tmp/vosk.zip
 COPY pyproject.toml uv.lock ./
 # Токен нужен только для скачивания MetaORM; BuildKit не сохраняет его в слое образа.
 RUN --mount=type=secret,id=metaorm_token,required=true \

@@ -68,7 +68,7 @@ class MnemonicService:
                             self.provider.suggest(
                                 word=word.english, translation=word.russian, variant=len(history)
                             ),
-                            20,
+                            50,
                         )
                     ).strip()[:2000]
                     if not description:
@@ -99,7 +99,7 @@ class MnemonicService:
                             self.provider.image(
                                 description=description, variant=len(matches) if regenerate else 0
                             ),
-                            20,
+                            50,
                         )
                     )
                 )

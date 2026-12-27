@@ -3,8 +3,6 @@
 import asyncio
 from typing import Protocol
 
-import aiohttp
-
 
 class TTSProvider(Protocol):
     version: str
@@ -54,32 +52,3 @@ class EspeakProvider:
             if process.returncode is None:
                 process.kill()
                 await process.wait()
-
-
-class CompatibleSTTProvider:
-    def __init__(self, base_url, api_key, model):
-        self.base_url = base_url.rstrip("/")
-        self.api_key = api_key
-        self.model = model
-
-    async def transcribe(self, audio: bytes, *, language: str, mime: str) -> str:
-        form = aiohttp.FormData()
-        form.add_field("model", self.model)
-        form.add_field("language", language)
-        ext = {"audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4", "audio/wav": "wav"}[
-            mime
-        ]
-        form.add_field("file", audio, filename=f"recording.{ext}", content_type=mime)
-        async with aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=25),
-            headers={"Authorization": f"Bearer {self.api_key}"},
-        ) as client:
-            async with client.post(
-                f"{self.base_url}/audio/transcriptions", data=form, allow_redirects=False
-            ) as response:
-                response.raise_for_status()
-                result = await response.json()
-        text = result["text"]
-        if not isinstance(text, str):
-            raise ValueError("Некорректный результат распознавания")
-        return text.strip()

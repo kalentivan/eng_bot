@@ -18,10 +18,12 @@ from backend.app.core.persistence import create_container
 from backend.app.core.services import Services
 from backend.app.courses import router as courses
 from backend.app.exercises import router as exercises
-from backend.app.integrations.ai.provider import CompatibleMnemonicProvider, FakeMnemonicProvider
+from backend.app.integrations.ai.provider import FakeMnemonicProvider, LiteLLMMnemonicProvider
+from backend.app.integrations.llm.service import LLMService
 from backend.app.integrations.s3 import S3
 from backend.app.integrations.speech import router as speech
-from backend.app.integrations.speech.provider import CompatibleSTTProvider, EspeakProvider
+from backend.app.integrations.speech.local_stt import LocalSTTProvider
+from backend.app.integrations.speech.provider import EspeakProvider
 from backend.app.integrations.speech.service import TTSService
 from backend.app.lessons import router as lessons
 from backend.app.progress import router as progress
@@ -57,10 +59,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             provider = (
                 FakeMnemonicProvider()
                 if settings.ai_provider == "demo"
-                else CompatibleMnemonicProvider(
-                    settings.ai_base_url, settings.ai_api_key.get_secret_value(), settings.ai_model
+                else LiteLLMMnemonicProvider(
+                    LLMService(
+                        settings.litellm_base_url,
+                        settings.litellm_master_key.get_secret_value(),
+                        settings.llm_model,
+                    )
                 )
-                if settings.ai_provider == "compatible"
+                if settings.ai_provider == "litellm"
                 else None
             )
             app.state.services = Services(
@@ -71,14 +77,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 settings.ai_minute_limit,
             )
             app.state.stt = (
-                CompatibleSTTProvider(
-                    settings.stt_base_url,
-                    settings.stt_api_key.get_secret_value(),
-                    settings.stt_model,
-                )
-                if settings.stt_enabled
-                else None
+                LocalSTTProvider(settings.stt_model_path) if settings.stt_enabled else None
             )
+            if app.state.stt is not None:
+                stack.callback(app.state.stt.close)
             app.state.storage = (
                 await stack.enter_async_context(S3(settings)) if settings.s3_enabled else None
             )

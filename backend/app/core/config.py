@@ -18,15 +18,13 @@ class Settings(BaseSettings):
     content_dir: Path = Path(__file__).resolve().parents[3] / "content"
     cors_origins: list[str] = []
     ai_provider: str = "disabled"
-    ai_base_url: str = "https://api.openai.com/v1"
-    ai_api_key: SecretStr = SecretStr("")
-    ai_model: str = ""
+    litellm_base_url: str = "http://localhost:4000/v1"
+    litellm_master_key: SecretStr = SecretStr("")
+    llm_model: str = "openrouter/google/gemini-2.5-flash-lite"
     ai_daily_limit: int = Field(default=20, ge=1, le=500)
     ai_minute_limit: int = Field(default=6, ge=1, le=30)
     stt_enabled: bool = False
-    stt_base_url: str = "https://api.openai.com/v1"
-    stt_api_key: SecretStr = SecretStr("")
-    stt_model: str = "whisper-1"
+    stt_model_path: Path = Path("models/vosk-model-small-ru-0.22")
     tts_enabled: bool = False
     written_limit_seconds: int = Field(default=5, ge=1, le=60)
     log_level: str = "INFO"
@@ -45,15 +43,13 @@ class Settings(BaseSettings):
             raise ValueError("DEV_AUTH требует APP_ENV=development")
         if len(self.session_secret.get_secret_value()) < 32:
             raise ValueError("SESSION_SECRET должен содержать не менее 32 символов")
-        if self.ai_provider not in {"disabled", "demo", "compatible"}:
-            raise ValueError("AI_PROVIDER: disabled, demo или compatible")
-        if self.ai_provider == "compatible" and not (
-            self.ai_api_key.get_secret_value() and self.ai_model
+        if self.ai_provider not in {"disabled", "demo", "litellm"}:
+            raise ValueError("AI_PROVIDER: disabled, demo или litellm")
+        if self.ai_provider == "litellm" and not (
+            self.litellm_master_key.get_secret_value() and self.llm_model
         ):
-            raise ValueError("AI_API_KEY и AI_MODEL обязательны для внешнего провайдера")
-        if self.stt_enabled and not self.stt_api_key.get_secret_value():
-            raise ValueError("Для STT_ENABLED нужен STT_API_KEY")
-        for value in (self.ai_base_url, self.stt_base_url):
+            raise ValueError("Для LiteLLM обязательны LITELLM_MASTER_KEY и LLM_MODEL")
+        for value in (self.litellm_base_url,):
             endpoint = urlparse(value)
             if (
                 endpoint.scheme not in {"http", "https"}

@@ -231,7 +231,6 @@ def test_mnemonic_flow(database):
         ai_provider="demo",
         ai_minute_limit=8,
         stt_enabled=True,
-        stt_api_key="not-real",
     )
     with TestClient(create_app(settings)) as client:
         headers, other = login(client), login(client)

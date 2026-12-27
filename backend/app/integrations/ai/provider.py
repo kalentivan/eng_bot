@@ -1,9 +1,9 @@
-"""Локальный деморежим и серверный OpenAI-совместимый адаптер."""
+"""Локальный деморежим и адаптер к общему LLM-сервису."""
 
 from html import escape
 from typing import Protocol
 
-import aiohttp
+from backend.app.integrations.llm.service import LLMService
 
 
 class MnemonicProvider(Protocol):
@@ -48,36 +48,13 @@ class FakeMnemonicProvider:
         return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 245"><rect width="360" height="245" rx="18" fill="#e2efc9"/><circle cx="305" cy="48" r="30" fill="{color}"/><rect x="14" y="51" width="332" height="181" rx="14" fill="#ffffff"/>{labels}</svg>'
 
 
-class CompatibleMnemonicProvider:
-    def __init__(self, base_url: str, api_key: str, model: str):
-        self.base_url = base_url.rstrip("/")
-        self.api_key = api_key
-        self.model = model
-        self.version = f"compatible-v1:{model}"
+class LiteLLMMnemonicProvider:
+    def __init__(self, llm: LLMService):
+        self.llm = llm
+        self.version = llm.version
 
     async def _chat(self, instruction: str, content: str, tokens: int) -> str:
-        async with aiohttp.ClientSession(
-            timeout=aiohttp.ClientTimeout(total=20),
-            headers={"Authorization": f"Bearer {self.api_key}"},
-        ) as client:
-            async with client.post(
-                f"{self.base_url}/chat/completions",
-                json={
-                    "model": self.model,
-                    "messages": [
-                        {"role": "system", "content": instruction},
-                        {"role": "user", "content": content},
-                    ],
-                    "max_tokens": tokens,
-                },
-                allow_redirects=False,
-            ) as response:
-                response.raise_for_status()
-                result = await response.json()
-        answer = result["choices"][0]["message"]["content"]
-        if not isinstance(answer, str) or not answer.strip():
-            raise ValueError("Пустой ответ провайдера")
-        return answer.strip()
+        return await self.llm.complete(instruction, content, max_tokens=tokens)
 
     async def suggest(self, *, word: str, translation: str, variant: int = 0) -> str:
         return (
@@ -94,6 +71,6 @@ class CompatibleMnemonicProvider:
             f"Описание: {description}. Вариант композиции: {variant}.",
             1800,
         )
-        if answer.startswith("```"):
+        if answer.startswith("```") and "\n" in answer:
             answer = answer.split("\n", 1)[1].rsplit("```", 1)[0].strip()
         return answer
