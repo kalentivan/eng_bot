@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     webapp_url: str = ""
     content_dir: Path = Path(__file__).resolve().parents[3] / "content"
     cors_origins: list[str] = []
+    tts_enabled: bool = False
+    written_limit_seconds: int = Field(default=5, ge=1, le=60)
     log_level: str = "INFO"
     log_format: str = "console"
     health_log_mode: str = "off"

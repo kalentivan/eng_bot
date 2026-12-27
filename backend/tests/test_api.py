@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import time
 from pathlib import Path
 from uuid import uuid4
 
@@ -73,10 +74,16 @@ def test_learning_flow(database):
         assert client.get(path, headers=other).json() is None
         session = client.post("/api/v1/training/sessions", headers=headers).json()["id"]
         attempt_path = f"/api/v1/exercises/{exercise_id}/attempts"
-        body = {"request_id": str(uuid4()), "answer": "am", "session_id": session}
+        issued = {"request_id": str(uuid4()), "session_id": session}
+        ticket_path = f"/api/v1/exercises/{exercise_id}/ticket"
+        ticket = client.post(ticket_path, json=issued, headers=headers).json()
+        assert ticket["remaining_ms"] > 0
+        assert client.post(ticket_path, json=issued, headers=headers).json()["id"] == ticket["id"]
+        assert "correct_answer" not in ticket
+        body = {"request_id": ticket["id"], "answer": "am", "session_id": session}
         r = client.post(attempt_path, json=body, headers=headers)
         assert r.status_code == 200, r.text
-        assert r.json()["correct"] is True
+        assert r.json()["correct"] is True and r.json()["status"] == "correct"
         assert client.post(attempt_path, json=body, headers=headers).json()["id"] == r.json()["id"]
         assert (
             client.post(attempt_path, json={**body, "answer": "is"}, headers=headers).status_code
@@ -85,6 +92,40 @@ def test_learning_flow(database):
         assert client.post(attempt_path, json=body, headers=other).status_code == 404
         assert client.get("/api/v1/progress", headers=headers).json()["attempts"] == 1
         assert client.get("/api/v1/progress", headers=other).json()["attempts"] == 0
+        personal = client.get("/api/v1/words/personal", headers=headers).json()
+        assert [w["id"] for w in personal] == [words[0]["id"]]
+        assert client.get("/api/v1/words/personal", headers=other).json() == []
+        assert (
+            client.put(f"/api/v1/words/{words[1]['id']}/personal", headers=headers).status_code
+            == 200
+        )
+        assert (
+            client.put(f"/api/v1/words/{words[1]['id']}/personal", headers=headers).status_code
+            == 200
+        )
+        assert len(client.get(f"/api/v1/lessons/{lesson}/words", headers=headers).json()) == 15
+        audio = client.get(f"/api/v1/training/audio?lesson_id={lesson}", headers=headers).json()
+        assert len(audio) == 8
+        audio_session = client.post(
+            "/api/v1/training/sessions", json={"mode": "audio"}, headers=headers
+        ).json()["id"]
+        listen_body = {
+            "exercise_id": audio[0]["exercise_id"],
+            "request_id": str(uuid4()),
+            "direction": "en_ru",
+        }
+        listen_path = f"/api/v1/training/sessions/{audio_session}/listens"
+        listen = client.post(listen_path, json=listen_body, headers=headers)
+        assert listen.status_code == 200, listen.text
+        assert (
+            client.post(listen_path, json=listen_body, headers=headers).json()["id"]
+            == listen.json()["id"]
+        )
+        assert client.post(listen_path, json=listen_body, headers=other).status_code == 404
+        progress = client.get("/api/v1/progress", headers=headers).json()
+        assert progress["attempts"] == 1 and progress["audio_listens"] == 1
+        assert progress["personal_words"] == 2 and progress["accuracy"] == 100
+        assert progress["lessons"][0]["percentage"] == 6.7
     with TestClient(create_app(settings)) as client:
         assert client.get(path, headers=headers).json()["text"] == "Мой образ"
         assert client.get("/api/v1/progress", headers=headers).json()["attempts"] == 1
@@ -137,3 +178,45 @@ def test_s3_readiness(database, monkeypatch):
         client.app.state.storage.unavailable = True
         assert client.get("/ready").status_code == 503
         assert client.get("/health").status_code == 200
+
+
+def test_written_deadline(database):
+    settings = Settings(
+        app_env="development",
+        dev_auth=True,
+        database_url=database,
+        session_secret="test" * 12,
+        written_limit_seconds=1,
+    )
+    with TestClient(create_app(settings)) as client:
+        headers = login(client)
+        lessons = client.get("/api/v1/lessons", headers=headers).json()
+        exercise_id = client.get(
+            f"/api/v1/lessons/{lessons[0]['id']}/exercises", headers=headers
+        ).json()[0]["id"]
+        base = f"/api/v1/exercises/{exercise_id}"
+        assert (
+            client.post(
+                base + "/attempts",
+                json={"request_id": str(uuid4()), "answer": "am"},
+                headers=headers,
+            ).status_code
+            == 404
+        )
+        ticket = client.post(
+            base + "/ticket", json={"request_id": str(uuid4())}, headers=headers
+        ).json()
+        time.sleep(1.05)
+        body = {"request_id": ticket["id"], "answer": "am"}
+        response = client.post(base + "/attempts", json=body, headers=headers)
+        assert response.status_code == 200, response.text
+        assert response.json()["status"] == "timeout" and not response.json()["correct"]
+        assert response.json()["correct_answer"] == "am"
+        assert (
+            client.post(base + "/attempts", json=body, headers=headers).json()["id"]
+            == response.json()["id"]
+        )
+        p = client.get("/api/v1/progress", headers=headers).json()
+        assert (
+            p["timeout_attempts"] == 1 and p["accuracy"] == 0 and p["lessons"][0]["percentage"] == 0
+        )

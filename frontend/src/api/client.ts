@@ -24,3 +24,10 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
   }
   return result.data
 }
+
+export async function fetchAudio(path:string, signal?:AbortSignal):Promise<Blob>{
+  const response=await fetch(path,{headers:{Authorization:'Bearer '+token},signal})
+  if(response.status===401)window.dispatchEvent(new Event('session-expired'))
+  if(!response.ok)throw new Error('Озвучка недоступна ('+response.status+')')
+  return await response.blob()
+}

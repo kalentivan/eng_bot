@@ -17,7 +17,7 @@ class ExerciseView(BaseModel):
 
 class AnswerRequest(BaseModel):
     request_id: UUID
-    answer: str = Field(min_length=1, max_length=2000)
+    answer: str = Field(max_length=2000)
     session_id: UUID | None = None
 
 
@@ -27,7 +27,27 @@ class AttemptView(BaseModel):
     request_id: UUID
     exercise_id: UUID
     correct: bool
+    status: Literal["correct", "incorrect", "timeout"]
+    direction: Literal["ru_en", "en_ru", "completion"]
+    duration_ms: int
+    correct_answer: str
     answer: str
     explanation: str
     created_at: datetime
     session_id: UUID | None = None
+
+
+class TicketRequest(BaseModel):
+    request_id: UUID
+    session_id: UUID | None = None
+    direction: Literal["ru_en", "en_ru"] = "ru_en"
+
+
+class TicketView(BaseModel):
+    id: UUID
+    exercise_id: UUID
+    prompt: str
+    options: list[str]
+    direction: Literal["ru_en", "en_ru", "completion"]
+    deadline: datetime
+    remaining_ms: int

@@ -452,6 +452,78 @@
         }
       }
     },
+    "/api/v1/lessons/{lesson_id}/words": {
+      "get": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Словарь урока",
+        "operationId": "words_api_v1_lessons__lesson_id__words_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lesson Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Word"
+                  },
+                  "title": "Response Words Api V1 Lessons  Lesson Id  Words Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/words": {
       "get": {
         "tags": [
@@ -500,6 +572,170 @@
                     "$ref": "#/components/schemas/Word"
                   },
                   "title": "Response Words Api V1 Words Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/words/personal": {
+      "get": {
+        "tags": [
+          "vocabulary"
+        ],
+        "summary": "Личный словарь",
+        "operationId": "personal_api_v1_words_personal_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "default": "",
+              "title": "Search"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Word"
+                  },
+                  "title": "Response Personal Api V1 Words Personal Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/words/{word_id}/personal": {
+      "put": {
+        "tags": [
+          "vocabulary"
+        ],
+        "summary": "Добавить слово в личный словарь",
+        "operationId": "add_personal_api_v1_words__word_id__personal_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "word_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Word Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalWord"
                 }
               }
             }
@@ -757,6 +993,94 @@
         }
       }
     },
+    "/api/v1/exercises/{exercise_id}/ticket": {
+      "post": {
+        "tags": [
+          "exercises"
+        ],
+        "summary": "Выдать задание с серверным дедлайном",
+        "operationId": "issue_api_v1_exercises__exercise_id__ticket_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exercise Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TicketRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт идентификатора запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/exercises/{exercise_id}/attempts": {
       "post": {
         "tags": [
@@ -852,6 +1176,23 @@
         ],
         "summary": "Создание тренировки",
         "operationId": "start_api_v1_training_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SessionInput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Successful Response",
@@ -879,6 +1220,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -941,6 +1292,163 @@
         ]
       }
     },
+    "/api/v1/training/audio": {
+      "get": {
+        "tags": [
+          "training"
+        ],
+        "summary": "Фразы пассивного аудиотренажёра",
+        "operationId": "audio_api_v1_training_audio_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lesson Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AudioPhrase"
+                  },
+                  "title": "Response Audio Api V1 Training Audio Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/training/sessions/{session_id}/listens": {
+      "post": {
+        "tags": [
+          "training"
+        ],
+        "summary": "Сохранить прослушивание без оценки ответа",
+        "operationId": "listen_api_v1_training_sessions__session_id__listens_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListenInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AudioListen"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/progress": {
       "get": {
         "tags": [
@@ -976,6 +1484,118 @@
           }
         ]
       }
+    },
+    "/api/v1/speech/words/{word_id}": {
+      "get": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Озвучить слово",
+        "operationId": "word_api_v1_speech_words__word_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "word_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Word Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/speech/phrases/{exercise_id}": {
+      "get": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Озвучить сторону фразы",
+        "operationId": "phrase_api_v1_speech_phrases__exercise_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "exercise_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Exercise Id"
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ru",
+                "en"
+              ],
+              "type": "string",
+              "default": "en",
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -990,7 +1610,6 @@
           "answer": {
             "type": "string",
             "maxLength": 2000,
-            "minLength": 1,
             "title": "Answer"
           },
           "session_id": {
@@ -1079,6 +1698,32 @@
             "type": "boolean",
             "title": "Correct"
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "incorrect",
+              "timeout"
+            ],
+            "title": "Status"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ru_en",
+              "en_ru",
+              "completion"
+            ],
+            "title": "Direction"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "title": "Duration Ms"
+          },
+          "correct_answer": {
+            "type": "string",
+            "title": "Correct Answer"
+          },
           "answer": {
             "type": "string",
             "title": "Answer"
@@ -1111,11 +1756,98 @@
           "request_id",
           "exercise_id",
           "correct",
+          "status",
+          "direction",
+          "duration_ms",
+          "correct_answer",
           "answer",
           "explanation",
           "created_at"
         ],
         "title": "AttemptView"
+      },
+      "AudioListen": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ru_en",
+              "en_ru"
+            ],
+            "title": "Direction"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "session_id",
+          "exercise_id",
+          "request_id",
+          "direction",
+          "created_at"
+        ],
+        "title": "AudioListen"
+      },
+      "AudioPhrase": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "lesson_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Lesson Id"
+          },
+          "english": {
+            "type": "string",
+            "title": "English"
+          },
+          "russian": {
+            "type": "string",
+            "title": "Russian"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "lesson_id",
+          "english",
+          "russian"
+        ],
+        "title": "AudioPhrase"
       },
       "Course": {
         "properties": {
@@ -1253,6 +1985,17 @@
             "type": "string",
             "title": "Summary"
           },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          },
           "published": {
             "type": "boolean",
             "title": "Published",
@@ -1317,6 +2060,10 @@
           "completed": {
             "type": "boolean",
             "title": "Completed"
+          },
+          "percentage": {
+            "type": "number",
+            "title": "Percentage"
           }
         },
         "type": "object",
@@ -1324,9 +2071,71 @@
           "lesson_id",
           "total",
           "correct",
-          "completed"
+          "completed",
+          "percentage"
         ],
         "title": "LessonProgress"
+      },
+      "ListenInput": {
+        "properties": {
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ru_en",
+              "en_ru"
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "exercise_id",
+          "request_id",
+          "direction"
+        ],
+        "title": "ListenInput"
+      },
+      "PersonalWord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "word_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Word Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "user_id",
+          "word_id",
+          "created_at"
+        ],
+        "title": "PersonalWord"
       },
       "Progress": {
         "properties": {
@@ -1337,6 +2146,26 @@
           "correct_attempts": {
             "type": "integer",
             "title": "Correct Attempts"
+          },
+          "incorrect_attempts": {
+            "type": "integer",
+            "title": "Incorrect Attempts"
+          },
+          "timeout_attempts": {
+            "type": "integer",
+            "title": "Timeout Attempts"
+          },
+          "accuracy": {
+            "type": "number",
+            "title": "Accuracy"
+          },
+          "personal_words": {
+            "type": "integer",
+            "title": "Personal Words"
+          },
+          "audio_listens": {
+            "type": "integer",
+            "title": "Audio Listens"
           },
           "completed_lessons": {
             "type": "integer",
@@ -1354,6 +2183,11 @@
         "required": [
           "attempts",
           "correct_attempts",
+          "incorrect_attempts",
+          "timeout_attempts",
+          "accuracy",
+          "personal_words",
+          "audio_listens",
           "completed_lessons",
           "lessons"
         ],
@@ -1372,13 +2206,23 @@
           "voice_enabled": {
             "type": "boolean",
             "title": "Voice Enabled"
+          },
+          "tts_enabled": {
+            "type": "boolean",
+            "title": "Tts Enabled"
+          },
+          "written_limit_seconds": {
+            "type": "integer",
+            "title": "Written Limit Seconds"
           }
         },
         "type": "object",
         "required": [
           "dev_auth",
           "ai_enabled",
-          "voice_enabled"
+          "voice_enabled",
+          "tts_enabled",
+          "written_limit_seconds"
         ],
         "title": "PublicConfig"
       },
@@ -1437,6 +2281,21 @@
           "user"
         ],
         "title": "Session"
+      },
+      "SessionInput": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "written",
+              "audio"
+            ],
+            "title": "Mode",
+            "default": "written"
+          }
+        },
+        "type": "object",
+        "title": "SessionInput"
       },
       "TableBlock": {
         "properties": {
@@ -1522,6 +2381,95 @@
         ],
         "title": "TextBlock"
       },
+      "TicketRequest": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ru_en",
+              "en_ru"
+            ],
+            "title": "Direction",
+            "default": "ru_en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id"
+        ],
+        "title": "TicketRequest"
+      },
+      "TicketView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "exercise_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exercise Id"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ru_en",
+              "en_ru",
+              "completion"
+            ],
+            "title": "Direction"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Deadline"
+          },
+          "remaining_ms": {
+            "type": "integer",
+            "title": "Remaining Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "exercise_id",
+          "prompt",
+          "options",
+          "direction",
+          "deadline",
+          "remaining_ms"
+        ],
+        "title": "TicketView"
+      },
       "TrainingSession": {
         "properties": {
           "id": {
@@ -1538,6 +2486,15 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "written",
+              "audio"
+            ],
+            "title": "Mode",
+            "default": "written"
           }
         },
         "type": "object",
@@ -1621,6 +2578,17 @@
           "russian": {
             "type": "string",
             "title": "Russian"
+          },
+          "transcription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcription"
           },
           "example": {
             "type": "string",

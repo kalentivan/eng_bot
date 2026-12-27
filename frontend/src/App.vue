@@ -21,6 +21,6 @@ onUnmounted(() => window.removeEventListener('session-expired', expire))
     <RouterView v-else />
   </main>
   <nav v-if="auth.user" aria-label="Основная навигация" class="nav">
-    <RouterLink to="/">Главная</RouterLink><RouterLink to="/lessons">Уроки</RouterLink><RouterLink to="/words">Слова</RouterLink><RouterLink to="/training">Практика</RouterLink><RouterLink to="/progress">Прогресс</RouterLink>
+    <RouterLink to="/">Главная</RouterLink><RouterLink to="/lessons">Уроки</RouterLink><RouterLink to="/words">Словарь</RouterLink><RouterLink to="/training">Практика</RouterLink><RouterLink to="/progress">Статистика</RouterLink><RouterLink to="/profile">Профиль</RouterLink>
   </nav>
 </template>

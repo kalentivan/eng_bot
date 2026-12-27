@@ -19,6 +19,9 @@ from backend.app.core.services import Services
 from backend.app.courses import router as courses
 from backend.app.exercises import router as exercises
 from backend.app.integrations.s3 import S3
+from backend.app.integrations.speech import router as speech
+from backend.app.integrations.speech.provider import EspeakProvider
+from backend.app.integrations.speech.service import TTSService
 from backend.app.lessons import router as lessons
 from backend.app.progress import router as progress
 from backend.app.training import router as training
@@ -29,6 +32,8 @@ class PublicConfig(BaseModel):
     dev_auth: bool
     ai_enabled: bool
     voice_enabled: bool
+    tts_enabled: bool
+    written_limit_seconds: int
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -46,9 +51,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             container = create_container(settings.database_url)
             stack.push_async_callback(container.close)
             app.state.container = container
-            app.state.services = Services(container)
+            app.state.services = Services(container, settings.written_limit_seconds)
             app.state.storage = (
                 await stack.enter_async_context(S3(settings)) if settings.s3_enabled else None
+            )
+            app.state.tts = (
+                TTSService(EspeakProvider(), app.state.storage) if settings.tts_enabled else None
             )
             logger.bind(s3_enabled=settings.s3_enabled).info("API запущен")
             try:
@@ -88,7 +96,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/v1/config", response_model=PublicConfig, summary="Доступные возможности")
     async def config():
-        return {"dev_auth": settings.dev_auth, "ai_enabled": False, "voice_enabled": False}
+        return {
+            "dev_auth": settings.dev_auth,
+            "ai_enabled": False,
+            "voice_enabled": False,
+            "tts_enabled": settings.tts_enabled,
+            "written_limit_seconds": settings.written_limit_seconds,
+        }
 
     @app.exception_handler(InvalidAuth)
     async def invalid_auth(request: Request, exc: InvalidAuth):
@@ -102,6 +116,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def conflict(request: Request, exc: Conflict):
         return JSONResponse(status_code=409, content={"detail": str(exc)})
 
-    for module in (auth, courses, lessons, vocabulary, associations, exercises, training, progress):
+    for module in (
+        auth,
+        courses,
+        lessons,
+        vocabulary,
+        associations,
+        exercises,
+        training,
+        progress,
+        speech,
+    ):
         app.include_router(module.router, prefix="/api/v1")
     return app

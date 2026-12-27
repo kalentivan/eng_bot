@@ -68,7 +68,7 @@
         {
           "type": "voice-training",
           "title": "Голосовая практика",
-          "text": "Пока доступна текстовая тренировка; озвучка и распознавание появятся позже."
+          "text": "Послушайте задание и ответ, не записывая голос. Выберите направление в аудиотренажёре."
         }
       ],
       "exercises": [
@@ -250,7 +250,25 @@
           "explanation": "It is not cold here.",
           "options": []
         }
-      ]
+      ],
+      "words": [
+        "ready",
+        "happy",
+        "tired",
+        "student",
+        "home",
+        "here",
+        "busy",
+        "friend",
+        "cold",
+        "I",
+        "you",
+        "he",
+        "she",
+        "we",
+        "they"
+      ],
+      "video_url": null
     },
     {
       "key": "pronouns",

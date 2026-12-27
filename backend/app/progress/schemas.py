@@ -8,10 +8,16 @@ class LessonProgress(BaseModel):
     total: int
     correct: int
     completed: bool
+    percentage: float
 
 
 class Progress(BaseModel):
     attempts: int
     correct_attempts: int
+    incorrect_attempts: int
+    timeout_attempts: int
+    accuracy: float
+    personal_words: int
+    audio_listens: int
     completed_lessons: int
     lessons: list[LessonProgress]

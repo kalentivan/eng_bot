@@ -1,6 +1,6 @@
 # Модель данных v1
 
-База PostgreSQL, миграция `0001`. Метаданные таблиц формируются MetaORM/SQLModel,
+База PostgreSQL, миграции `0001` и `0002`. Метаданные таблиц формируются MetaORM/SQLModel,
 изолированы по предметным модулям. PK — UUID, сгенерированный приложением;
 учебные записи используют UUIDv5 для идемпотентного импорта.
 
@@ -8,12 +8,16 @@
 |---|---|---|
 | users | id, telegram_id (BIGINT), dev_key, name | telegram_id UNIQUE; dev_key UNIQUE; внутренний UUID, одна ветка идентификации |
 | courses | id, slug, title | slug UNIQUE |
-| lessons | id, course_id → courses, position, title, summary, published, blocks JSON | UNIQUE(course_id, position), блоки по схеме content-format |
-| words | id, english, russian, example | уникальный english, индекс |
+| lessons | id, course_id → courses, position, title, summary, published, video_url (nullable), blocks JSON | UNIQUE(course_id, position), блоки по схеме content-format |
+| words | id, english, russian, transcription (nullable), example | уникальный english, индекс |
+| lesson_words | id, lesson_id → lessons, word_id → words | UNIQUE(lesson_id, word_id); учебная привязка |
+| personal_words | id, user_id → users, word_id → words, created_at | UNIQUE(user_id, word_id); добавляется явно или вместе с ассоциацией |
 | associations | id, user_id → users, word_id → words, text, updated_at | UNIQUE(user_id, word_id); обновляется только владельцем; текст до 2000 символов |
 | exercises | id, lesson_id → lessons, position, kind, prompt, options JSON, accepted_answers JSON, explanation | UNIQUE(lesson_id, position), ответы только на сервере |
-| training_sessions | id, user_id → users, created_at | сессия принадлежит одному пользователю |
-| attempts | id, user_id → users, exercise_id → exercises, request_id, answer, correct, explanation, created_at, session_id → training_sessions (nullable) | UNIQUE(user_id, request_id); append-only; связь с сессией проверяется сервисом |
+| training_sessions | id, user_id → users, mode, created_at | сессия принадлежит одному пользователю |
+| attempt_tickets | id, user_id, exercise_id, client_request_id, issued_at, deadline, direction, session_id | UNIQUE(user_id, client_request_id); серверный идентификатор выдачи |
+| audio_listens | id, user_id, exercise_id, session_id, request_id, direction, created_at | UNIQUE(user_id, request_id); не влияет на точность |
+| attempts | id, user_id → users, exercise_id → exercises, request_id, answer, correct, status, duration_ms, direction, correct_answer, explanation, created_at, session_id → training_sessions (nullable) | UNIQUE(user_id, request_id); append-only; связь с сессией проверяется сервисом |
 
 Индексы на FK пользовательских запросов и уроков/упражнений. Для MVP progress —
 **вычисляемая проекция** истории attempts: все попытки, верные попытки, по каждому
@@ -38,3 +42,5 @@ training attempts могут ссылаться на текст распозна
 voice submissions с UNIQUE(user_id, request_id), связаны с тренировочной сессией.
 Ненадёжное распознавание не считается ошибкой ученика. Миграции и контракты
 расширения согласовываются до реализации.
+
+Миграция 0002 переносит существующие сохранённые ассоциации в личный словарь и сохраняет старые результаты (длительность неизвестна, поэтому 0). Серверная выдача задания обязательна для новых попыток. Точность рассчитывается по correct/incorrect; timeout отдельно. Процент урока — уникальные верные упражнения / все упражнения × 100.

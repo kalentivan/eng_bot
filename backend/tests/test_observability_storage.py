@@ -87,3 +87,18 @@ async def test_s3_error_propagation():
         await storage.file_exists("object")
     await storage.check_bucket()
     storage._client.head_bucket.assert_awaited_once_with(Bucket="eng-materials")
+
+
+@pytest.mark.asyncio
+async def test_tts_cache():
+    from backend.app.integrations.speech.service import TTSService
+
+    provider = AsyncMock()
+    provider.version = "test"
+    provider.synthesize.return_value = b"RIFF-test"
+    service = TTSService(provider)
+    assert await service.audio("hello", "en") == b"RIFF-test"
+    assert await service.audio("hello", "en") == b"RIFF-test"
+    provider.synthesize.assert_awaited_once_with("hello", language="en")
+    await service.audio("hello", "ru")
+    assert provider.synthesize.await_count == 2

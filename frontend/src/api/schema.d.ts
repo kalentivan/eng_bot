@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lessons/{lesson_id}/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Словарь урока */
+        get: operations["words_api_v1_lessons__lesson_id__words_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/words": {
         parameters: {
             query?: never;
@@ -184,6 +201,40 @@ export interface paths {
         /** Список слов */
         get: operations["words_api_v1_words_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/words/personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Личный словарь */
+        get: operations["personal_api_v1_words_personal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/words/{word_id}/personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Добавить слово в личный словарь */
+        put: operations["add_personal_api_v1_words__word_id__personal_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -220,6 +271,23 @@ export interface paths {
         /** Сохранение личной ассоциации */
         put: operations["save_api_v1_words__word_id__association_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exercises/{exercise_id}/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Выдать задание с серверным дедлайном */
+        post: operations["issue_api_v1_exercises__exercise_id__ticket_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -277,6 +345,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/training/audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Фразы пассивного аудиотренажёра */
+        get: operations["audio_api_v1_training_audio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training/sessions/{session_id}/listens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Сохранить прослушивание без оценки ответа */
+        post: operations["listen_api_v1_training_sessions__session_id__listens_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/progress": {
         parameters: {
             query?: never;
@@ -286,6 +388,40 @@ export interface paths {
         };
         /** Личный прогресс */
         get: operations["progress_api_v1_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speech/words/{word_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Озвучить слово */
+        get: operations["word_api_v1_speech_words__word_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/speech/phrases/{exercise_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Озвучить сторону фразы */
+        get: operations["phrase_api_v1_speech_phrases__exercise_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -354,6 +490,20 @@ export interface components {
             exercise_id: string;
             /** Correct */
             correct: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "correct" | "incorrect" | "timeout";
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "ru_en" | "en_ru" | "completion";
+            /** Duration Ms */
+            duration_ms: number;
+            /** Correct Answer */
+            correct_answer: string;
             /** Answer */
             answer: string;
             /** Explanation */
@@ -365,6 +515,61 @@ export interface components {
             created_at: string;
             /** Session Id */
             session_id?: string | null;
+        };
+        /** AudioListen */
+        AudioListen: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "ru_en" | "en_ru";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AudioPhrase */
+        AudioPhrase: {
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** English */
+            english: string;
+            /** Russian */
+            russian: string;
         };
         /** Course */
         Course: {
@@ -438,6 +643,8 @@ export interface components {
             title: string;
             /** Summary */
             summary: string;
+            /** Video Url */
+            video_url?: string | null;
             /**
              * Published
              * @default false
@@ -462,6 +669,49 @@ export interface components {
             correct: number;
             /** Completed */
             completed: boolean;
+            /** Percentage */
+            percentage: number;
+        };
+        /** ListenInput */
+        ListenInput: {
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "ru_en" | "en_ru";
+        };
+        /** PersonalWord */
+        PersonalWord: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /**
+             * Word Id
+             * Format: uuid
+             */
+            word_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** Progress */
         Progress: {
@@ -469,6 +719,16 @@ export interface components {
             attempts: number;
             /** Correct Attempts */
             correct_attempts: number;
+            /** Incorrect Attempts */
+            incorrect_attempts: number;
+            /** Timeout Attempts */
+            timeout_attempts: number;
+            /** Accuracy */
+            accuracy: number;
+            /** Personal Words */
+            personal_words: number;
+            /** Audio Listens */
+            audio_listens: number;
             /** Completed Lessons */
             completed_lessons: number;
             /** Lessons */
@@ -482,6 +742,10 @@ export interface components {
             ai_enabled: boolean;
             /** Voice Enabled */
             voice_enabled: boolean;
+            /** Tts Enabled */
+            tts_enabled: boolean;
+            /** Written Limit Seconds */
+            written_limit_seconds: number;
         };
         /** ReferenceBlock */
         ReferenceBlock: {
@@ -507,6 +771,15 @@ export interface components {
             /** Expires In */
             expires_in: number;
             user: components["schemas"]["UserView"];
+        };
+        /** SessionInput */
+        SessionInput: {
+            /**
+             * Mode
+             * @default written
+             * @enum {string}
+             */
+            mode: "written" | "audio";
         };
         /** TableBlock */
         TableBlock: {
@@ -539,6 +812,51 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** TicketRequest */
+        TicketRequest: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Session Id */
+            session_id?: string | null;
+            /**
+             * Direction
+             * @default ru_en
+             * @enum {string}
+             */
+            direction: "ru_en" | "en_ru";
+        };
+        /** TicketView */
+        TicketView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Exercise Id
+             * Format: uuid
+             */
+            exercise_id: string;
+            /** Prompt */
+            prompt: string;
+            /** Options */
+            options: string[];
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "ru_en" | "en_ru" | "completion";
+            /**
+             * Deadline
+             * Format: date-time
+             */
+            deadline: string;
+            /** Remaining Ms */
+            remaining_ms: number;
+        };
         /** TrainingSession */
         TrainingSession: {
             /**
@@ -556,6 +874,12 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Mode
+             * @default written
+             * @enum {string}
+             */
+            mode: "written" | "audio";
         };
         /** UserView */
         UserView: {
@@ -591,6 +915,8 @@ export interface components {
             english: string;
             /** Russian */
             russian: string;
+            /** Transcription */
+            transcription?: string | null;
             /**
              * Example
              * @default
@@ -955,6 +1281,55 @@ export interface operations {
             };
         };
     };
+    words_api_v1_lessons__lesson_id__words_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Word"][];
+                };
+            };
+            /** @description Нужна действительная сессия */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ресурс не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     words_api_v1_words_get: {
         parameters: {
             query?: {
@@ -974,6 +1349,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Word"][];
+                };
+            };
+            /** @description Нужна действительная сессия */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ресурс не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    personal_api_v1_words_personal_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Word"][];
+                };
+            };
+            /** @description Нужна действительная сессия */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ресурс не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_personal_api_v1_words__word_id__personal_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                word_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonalWord"];
                 };
             };
             /** @description Нужна действительная сессия */
@@ -1156,6 +1631,68 @@ export interface operations {
             };
         };
     };
+    issue_api_v1_exercises__exercise_id__ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TicketRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TicketView"];
+                };
+            };
+            /** @description Нужна действительная сессия */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ресурс не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Конфликт идентификатора запроса */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     answer_api_v1_exercises__exercise_id__attempts_post: {
         parameters: {
             query?: never;
@@ -1225,7 +1762,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SessionInput"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             201: {
@@ -1252,6 +1793,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1294,6 +1844,108 @@ export interface operations {
             };
         };
     };
+    audio_api_v1_training_audio_get: {
+        parameters: {
+            query?: {
+                lesson_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioPhrase"][];
+                };
+            };
+            /** @description Нужна действительная сессия */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ресурс не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listen_api_v1_training_sessions__session_id__listens_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListenInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioListen"];
+                };
+            };
+            /** @description Нужна действительная сессия */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ресурс не найден */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     progress_api_v1_progress_get: {
         parameters: {
             query?: never;
@@ -1319,6 +1971,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    word_api_v1_speech_words__word_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                word_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    phrase_api_v1_speech_phrases__exercise_id__get: {
+        parameters: {
+            query?: {
+                language?: "ru" | "en";
+            };
+            header?: never;
+            path: {
+                exercise_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/wav": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

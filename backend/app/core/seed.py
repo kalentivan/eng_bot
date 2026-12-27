@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import TypeAdapter
+from sqlalchemy import delete
 
 from backend.app.core.config import Settings
 from backend.app.core.content_schema import CourseSeed, WordSeed
@@ -17,7 +18,7 @@ from backend.app.exercises.models import ExerciseTable
 from backend.app.integrations.s3 import S3
 from backend.app.integrations.s3.curriculum import publish_curriculum
 from backend.app.lessons.models import LessonTable
-from backend.app.vocabulary.models import WordTable
+from backend.app.vocabulary.models import LessonWordTable, WordTable
 
 
 def stable_id(key):
@@ -31,6 +32,9 @@ def load_content(path: Path):
     )
     if len({word.english.casefold() for word in words}) != len(words):
         raise ValueError("Слова должны быть уникальны")
+    known = {word.english.casefold() for word in words}
+    if any(w.casefold() not in known for lesson in course.lessons for w in lesson.words):
+        raise ValueError("В уроке указано неизвестное слово")
     return course, words
 
 
@@ -59,6 +63,7 @@ async def seed(container, path: Path):
                     "title": lesson.title,
                     "summary": lesson.summary,
                     "published": lesson.published,
+                    "video_url": lesson.video_url,
                     "blocks": [b.model_dump() for b in lesson.blocks],
                 },
             )
@@ -79,6 +84,22 @@ async def seed(container, path: Path):
                 WordTable,
                 {"id": stable_id(f"word/{word.english.casefold()}"), **word.model_dump()},
             )
+        for lesson in course.lessons:
+            lesson_id = stable_id(f"{course.slug}/{lesson.key}")
+            await session.exec(
+                delete(LessonWordTable).where(LessonWordTable.lesson_id == lesson_id)
+            )
+            for word in lesson.words:
+                word_id = stable_id(f"word/{word.casefold()}")
+                await upsert(
+                    session,
+                    LessonWordTable,
+                    {
+                        "id": stable_id(f"{lesson_id}/{word_id}"),
+                        "lesson_id": lesson_id,
+                        "word_id": word_id,
+                    },
+                )
     return len(course.lessons), len(words)
 
 
