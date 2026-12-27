@@ -1,33 +1,45 @@
-# English Trainer MVP — Codex working agreement
+# MVP тренажёра английского — правила работы Codex
 
-Repository: kalentivan/eng_bot. Goal: deliver a demo-ready Telegram Mini App / standalone web UI for English learning, with a single modular FastAPI backend and PostgreSQL. Russian-first interface, original 16-lesson course, a vocabulary mnemonic feature, and phrase trainer. Start with buttons. Add voice incrementally.
+Репозиторий: kalentivan/eng_bot. Цель: создать готовое к демонстрации приложение для изучения английского в Telegram Mini App и обычном браузере. Единый модульный backend на FastAPI и PostgreSQL. Русскоязычный интерфейс, авторский курс из 16 уроков, словарь с мнемоническими ассоциациями и тренажёр фраз. Сначала кнопки, затем поэтапное добавление голосовых функций.
 
-## Non-negotiable architecture
-- Separate root projects: `backend/`, `frontend/`, `bot/`, `content/`, `infra/` if needed; root `compose.yaml`, `.env.example`, `README.md`.
-- One backend process and one database; bot may be a separate Python process importing the same backend application services through a shared Python package. **No second HTTP backend** and no direct DB access from the frontend.
-- FastAPI, Pydantic v2, PostgreSQL, Alembic, uv, Python version selected based on dependency compatibility. Use the existing extended internal MetaORM from ABIE, not the PyPI namesake. Locate the actual source and revision, reuse its models/repositories/session conventions, and port only necessary code and tests. Do not silently substitute another ORM. If source access is unavailable, report the blocker. This repository is public: do not publish private ABIE code without explicit authorization; use a private dependency or make the target private before copying.
-- Modules: `app/core`, `app/auth`, `app/users`, `app/courses`, `app/lessons`, `app/vocabulary`, `app/associations`, `app/exercises`, `app/training`, `app/progress`, `app/integrations`. Each domain owns models, schemas, repository, service, router as needed. Keep business logic out of routers.
-- Vue 3 + TypeScript + Vite + Pinia + Vue Router recommended (React only with ADR rationale); accessible mobile-first UI. Isolate Telegram SDK in `frontend/src/platform/`. API client generated from OpenAPI when practical.
-- Runtime auth: Telegram initData validated server-side (HMAC/signature + auth_date freshness); issue application session/JWT with independent internal user UUID. Development login only behind explicit DEV_AUTH, disabled in production. No trust in frontend-provided telegram user IDs.
-- Original lesson content only; do not copy paid or proprietary video, transcript, or pedagogical tables verbatim. Seed content is independently written and linguistically reviewed before claiming ready.
-- AI keys stay server-side. Introduce provider interfaces, mock/fake adapters for tests, retries and timeouts, user rate limits, bounded costs. SVG must be sanitized and never execute script, event handlers, external references, foreignObject or unsafe markup. Image generation should degrade gracefully.
-- Persistence: user-specific associations and progress keyed by internal user ID; training attempts append-only and idempotent where requests can retry. Enforce data access ownership.
-- No Kubernetes, NATS, Redis, microservices, sophisticated infrastructure, payment systems, classrooms, leaderboard, etc. in MVP.
+## Язык проекта — обязательное правило для всех агентов
 
-## Scope / phased delivery
-1. Click-first core: launch Telegram bot, login, 16 lesson placeholders/outline with one fully populated lesson, theory blocks (text/table/diagram), exercises, vocabulary, per-user associations and progress, Docker Compose, tests. It must work without API keys.
-2. AI mnemonic suggestions (regenerate), selected association, image via safe SVG or provider; caching; proper user quotas.
-3. Audio playback and speech input, phrase response checking and history.
-4. Voice commands/navigation once prior phases have been validated.
+- Все задания и промпты агентам, документация, README, ADR, описания API, комментарии в исходном коде и докстринги пишутся на русском языке.
+- Это касается Python, TypeScript, Vue, JavaScript, SQL, Docker, конфигураций, миграций, тестов и скриптов. При изменении существующего кода переводи относящиеся к нему англоязычные комментарии и докстринги, сохраняя смысл.
+- Сообщения коммитов, описания PR, отчёты о выполнении и пользовательский интерфейс также на русском языке.
+- Имена классов, функций, переменных, модулей, таблиц, полей API, веток, технические ключи и форматы данных остаются на английском. Учебные английские слова, фразы и примеры сохраняются на английском. Не изменяй сторонний или автоматически сгенерированный код только ради перевода; сохраняй лицензии и обязательные технические директивы.
+- Комментарии и докстринги должны объяснять назначение, ограничения и неочевидные решения, а не дублировать код.
 
-## Parallel work rules
-- **Agent 0** must complete structure, ADR, schema/API contracts, scaffold and minimal CI before independent agents start.
-- Agents work in separate branches or worktrees: `feat/backend-learning`, `feat/frontend`, `feat/ai-mnemonics`, `feat/content`, `feat/voice`. No shared-branch concurrent edits.
-- Domain ownership: backend-learning owns backend domain modules/migrations; frontend owns frontend; ai-mnemonics owns backend/app/associations + integrations/ai only after coordination; content owns content; voice owns frontend/src/features/voice and backend/app/integrations/speech and backend/app/training voice endpoints; coordinate overlapping files via PRs.
-- Agent 0 defines `docs/openapi-contract.md`, `docs/data-model.md`, `docs/decisions/0001-architecture.md` before parallel work. API-breaking changes require coordination.
-- Every agent must finish with runnable checks, changed files, limitations, and a PR. Never claim done without actual tests.
-- Integrator reviews/merges sequentially; handles migrations conflicts, CORS, environment, bot launch, smoke test and mobile Telegram WebView.
-- Use small pull requests; no secrets, tokens, generated binary files, or .env in git.
+## Обязательные архитектурные требования
 
-## Definition of demo-ready
-`docker compose up --build` starts PostgreSQL/API/frontend/bot (bot optional if token absent); fresh database migrates/seeds; one complete lesson usable; vocabulary association persists on refresh; exercises save attempts/progress; mobile UI works; tests pass; README and setup are accurate.
+- Отдельные проекты в корне: `backend/`, `frontend/`, `bot/`, `content/`, при необходимости `infra/`; в корне — `compose.yaml`, `.env.example`, `README.md`.
+- Один API-backend и одна БД; бот может запускаться отдельным Python-процессом, импортирующим общие сервисы приложения через общий Python-пакет. **Не создавать второй HTTP-backend**. Frontend не обращается к БД напрямую.
+- FastAPI, Pydantic v2, PostgreSQL, Alembic, uv. Версию Python выбрать с учётом совместимости зависимостей. Использовать расширенную внутреннюю MetaORM из ABIE, а не одноимённый пакет PyPI. Найти фактический исходный код и ревизию, переиспользовать подходы к моделям, репозиториям и сессиям, переносить только необходимый код и тесты. Не подменять ORM без согласования. При отсутствии доступа сообщить о блокере. Репозиторий публичный: не публиковать приватный код ABIE без явного разрешения; использовать приватную зависимость или предварительно сделать целевой репозиторий приватным.
+- Модули: `app/core`, `app/auth`, `app/users`, `app/courses`, `app/lessons`, `app/vocabulary`, `app/associations`, `app/exercises`, `app/training`, `app/progress`, `app/integrations`. Каждый предметный модуль содержит модели, схемы, репозитории, сервисы и маршрутизаторы по необходимости. Бизнес-логика не размещается в маршрутизаторах.
+- Рекомендуемый frontend: Vue 3 + TypeScript + Vite + Pinia + Vue Router (React — только с обоснованием в ADR). Доступный интерфейс с приоритетом мобильных устройств. Telegram SDK изолирован в `frontend/src/platform/`. По возможности TypeScript-клиент генерируется из OpenAPI.
+- Авторизация: проверка Telegram initData на сервере (HMAC/подпись и срок действия auth_date), выдача сессии приложения или JWT, независимый внутренний UUID пользователя. Тестовый вход только при явном DEV_AUTH, отключённом в production. Не доверять Telegram ID, присланному клиентом.
+- Только оригинальные учебные материалы. Не копировать дословно платные или защищённые видео, расшифровки и учебные таблицы. Начальный контент пишется самостоятельно и проходит языковую проверку перед объявлением готовности.
+- Ключи ИИ только на сервере. Предусмотреть интерфейсы провайдеров, тестовые адаптеры, повторные попытки, тайм-ауты, ограничения частоты запросов и расходов. SVG обязательно очищать от скриптов, обработчиков событий, внешних ссылок, foreignObject и опасной разметки. Ошибка генерации изображения не должна ломать приложение.
+- Персональные ассоциации и прогресс привязываются к внутреннему ID пользователя; попытки тренировок сохраняются без перезаписи истории и идемпотентно при повторных запросах. Проверять принадлежность данных пользователю.
+- В MVP не нужны Kubernetes, NATS, Redis, микросервисы, сложная инфраструктура, платежи, учебные группы и рейтинги.
+
+## Объём и этапы разработки
+
+1. Базовый интерфейс с кнопками: запуск бота, авторизация, план 16 уроков с одним полностью наполненным уроком, блоки теории (текст, таблица, схема), упражнения, словарь, персональные ассоциации и прогресс, Docker Compose, тесты. Работа без ключей внешних API.
+2. Генерация и повторная генерация ассоциаций с ИИ, выбор варианта, безопасные SVG или альтернативный провайдер изображений, кеширование и квоты.
+3. Озвучка, голосовой ввод, проверка ответов на фразы и история тренировок.
+4. Голосовые команды и навигация после проверки предыдущих этапов.
+
+## Правила параллельной работы
+
+- **Агент 0** сначала завершает структуру, ADR, контракты схем и API, каркас и минимальный CI. Только после этого запускаются независимые агенты.
+- Отдельные ветки или worktree: `feat/backend-learning`, `feat/frontend`, `feat/ai-mnemonics`, `feat/content`, `feat/voice`. Не редактировать одну ветку параллельно.
+- Ответственность за файлы: backend-learning — предметные модули backend и миграции; frontend — frontend; ai-mnemonics — `backend/app/associations` и `integrations/ai` после согласования; content — учебные материалы; voice — `frontend/src/features/voice`, `backend/app/integrations/speech` и голосовые эндпоинты `backend/app/training`. Пересечения согласовывать через PR.
+- До параллельной работы агент 0 определяет `docs/openapi-contract.md`, `docs/data-model.md`, `docs/decisions/0001-architecture.md`. Несовместимые изменения API требуют согласования.
+- Каждый агент завершает работу проверками, перечнем изменённых файлов, ограничениями и PR. Не заявлять об успешном выполнении без фактических тестов.
+- Интегратор последовательно проверяет и объединяет PR, разрешает конфликты миграций, проверяет CORS, окружение, запуск бота, базовые сценарии и мобильный Telegram WebView.
+- PR должны быть небольшими. Не добавлять в git секреты, токены, сгенерированные бинарные файлы и .env.
+
+## Критерии готовности демонстрации
+
+`docker compose up --build` запускает PostgreSQL, API и frontend, а также бот при наличии токена; новая БД проходит миграции и начальное наполнение; один урок полностью проходим; ассоциация сохраняется после обновления страницы; упражнения сохраняют попытки и прогресс; мобильный интерфейс работает; тесты проходят; README и инструкции запуска соответствуют фактическому состоянию.
