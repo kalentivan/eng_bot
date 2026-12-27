@@ -1,23 +1,33 @@
-# English Trainer MVP — product brief
+# MVP тренажёра английского — описание продукта
 
-Goal: demonstrate to 10–20 language schools a useful supplementary English-learning tool that does not require replacing their curriculum. Buttons are primary; voice follows after the regular learning flow works.
+Цель: продемонстрировать 10–20 языковым школам дополнительный инструмент изучения английского, который не требует замены их учебной программы. Кнопки — основной интерфейс; голос добавляется после реализации обычного сценария обучения.
 
-## User journey
-Open via Telegram bot/start or browser -> sign in -> list 16 original grammar lessons -> short theory cards/tables/diagrams -> answer exercises -> practice words and phrases -> see progress. Each word has personal editable mnemonic text; user may request another AI-generated association, save preferred one and request optional picture. Trainer initially plays a prompt or displays text and checks a typed/selected answer. Speech input and voice commands added in later waves.
+## Сценарий пользователя
 
-## Phased scope
-Phase A (demo): auth, lesson engine, original outline for 16 lessons (1–2 populated), 100+ word dictionary, basic exercises, mnemonic editing & saving, progress, responsive UI, Docker.
-Phase B (AI): suggestion regeneration, selected association, safe SVG illustration generation and shared cache, quotas, voice TTS.
-Phase C (speech): dictation STT, spoken exercise validation, saved attempts, voice commands later. Avoid reliance on background mic in Telegram Mini App.
+Открыть приложение из Telegram-бота или браузера → авторизоваться → открыть список из 16 авторских уроков грамматики → изучить краткую теорию, схемы и таблицы → выполнить упражнения → потренировать слова и фразы → посмотреть прогресс. Для каждого слова пользователь может редактировать собственную мнемоническую ассоциацию, запросить другой вариант от ИИ, сохранить понравившийся образ и при желании создать иллюстрацию. На первом этапе тренажёр воспроизводит или отображает задание и проверяет введённый или выбранный ответ. Голосовой ввод и команды добавляются позже.
 
-## Non-goals
-No multi-tenant school portal, schools/teacher accounts, subscriptions, video lecture replication, full original lecture content, 1600 generated phrases, complicated distributed architecture, AI pronunciation scoring. User-facing 16-lesson outline does not mean all 16 fully authored before the pilot.
+## Этапы MVP
 
-## Technology assumptions
-One FastAPI monolith; bot process is a separate adapter, **not separate API**. One Vue front end deployable inside Telegram and in browser. PostgreSQL stores users, lessons, words, associations, exercises and attempts. Voice adapters come later. Telegram authentication must validate signed initData server-side and expire stale auth; local bypass only in development.
+- Этап A (демонстрация): авторизация, движок уроков, авторский план 16 уроков (1–2 полностью наполнены), словарь из 100+ слов, базовые упражнения, редактирование и сохранение ассоциаций, прогресс, адаптивный интерфейс, Docker.
+- Этап B (ИИ): генерация новых вариантов ассоциаций, выбор и сохранение ассоциации, безопасные SVG-иллюстрации и кеширование, квоты, озвучка TTS.
+- Этап C (голос): диктовка STT, проверка устных ответов, сохранение попыток, позднее — голосовые команды. Не полагаться на фоновый микрофон в Telegram Mini App.
 
-## Definition of success
-Working demo accessible to real users, one lesson fully traversable, words and mnemonic persists, answers checked and attempts recorded, 10–20 schools contacted, at least one interested in piloting. Verify product demand before expanding the system.
+## Что не входит в MVP
+
+Мультитенантный портал школ, аккаунты школ и преподавателей, подписки, воспроизведение чужих видеолекций, полные материалы оригинального видеокурса, база из 1600 сгенерированных фраз, сложная распределённая архитектура, оценивание произношения ИИ. Наличие плана 16 уроков не означает, что все они должны быть полностью наполнены до первого пилота.
+
+## Технологические требования
+
+Один модульный монолит FastAPI. Бот — отдельный адаптер, а не второй HTTP API. Один frontend на Vue для Telegram и обычного браузера. PostgreSQL хранит пользователей, уроки, слова, ассоциации, упражнения и попытки. Голосовые адаптеры добавляются позднее. Авторизация Telegram требует серверной проверки подписанных initData и срока их действия; локальный обход авторизации только для разработки.
 
 ## ORM
-Use ABIE's extended internal MetaORM, not the similarly named PyPI package. Preserve source confidentiality and record the source revision.
+
+Использовать расширенную внутреннюю MetaORM из ABIE, а не одноимённый пакет PyPI. Сохранять конфиденциальность исходников и фиксировать исходную ревизию.
+
+## Язык проекта
+
+Все промпты, документация, комментарии, докстринги, описания API, отчёты и интерфейс — на русском согласно AGENTS.md. Программные идентификаторы и англоязычный учебный материал сохраняются на английском.
+
+## Критерии успеха
+
+Демонстрационное приложение доступно реальным пользователям; один урок полностью проходим; слова и ассоциации сохраняются; ответы проверяются, попытки записываются; предложения направлены 10–20 школам; минимум одна школа заинтересована в пилоте. Подтвердить спрос перед расширением функционала.
