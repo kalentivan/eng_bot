@@ -90,7 +90,8 @@ Vite проксирует `/api` в локальный API. Бот: `uv run --en
   `AI_PROVIDER=litellm`, задайте `LLM_MODEL`, `LLM_API_BASE`,
   `LLM_API_KEY` (ключ внешнего провайдера) и отдельный
   `LITELLM_MASTER_KEY=sk-...` (внутренний секрет), затем запустите
-  `docker compose --profile llm up --build`. Профиль не нужен для демо.
+  `docker compose --profile llm up --build`. Профиль не нужен для демо. Старые `AI_PROVIDER=compatible`,
+  `AI_BASE_URL` и `AI_API_KEY` заменены настройками выше.
   Backend обращается только к LiteLLM, фиксированный алиас `eng-chat`,
   без БД, очередей и streaming. До трёх попыток суммарно при временных
   ошибках; неверный ключ/запрос не повторяется. Ретраи самого LiteLLM выключены.
@@ -103,6 +104,8 @@ Vite проксирует `/api` в локальный API. Бот: `uv run --en
   [vosk-model-small-ru-0.22.zip](https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip),
   распакуйте в `models/` и укажите `STT_MODEL_PATH=models/vosk-model-small-ru-0.22`.
   Модель небольшая, точность зависит от произношения и шума; текст можно исправлять.
+  Проверка `infra/smoke_stt.py` использует контрольный WAV из публикации модели,
+  `infra/smoke_litellm.py` — реальный LiteLLM с имитацией внешнего провайдера.
 - По умолчанию до 20 операций на пользователя за 24 часа и 6 за минуту.
   Ключи только на сервере, запросы с ограничением времени и длины результата.
   Кеш SVG персональный; иллюстрация становится доступной только владельцу.
