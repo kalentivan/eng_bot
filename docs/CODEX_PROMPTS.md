@@ -1,39 +1,89 @@
-# Codex multi-agent execution plan
+# План разработки MVP через Codex
 
-Read `AGENTS.md` before starting. Do NOT launch parallel agents until Agent 0 has delivered a working scaffold and frozen interfaces. Use Git branches/worktrees or independent Codex tasks; agents must not edit the same checkout simultaneously.
+Перед началом прочитай `AGENTS.md` и `docs/MVP_SCOPE.md`. Все комментарии, докстринги, документацию и отчёты пиши на русском языке, технические идентификаторы оставляй на английском. Не запускай параллельных агентов до завершения рабочего каркаса и фиксации контрактов агентом 0. Используй отдельные ветки, worktree или независимые задачи Codex; не редактируй один checkout одновременно с другими агентами.
 
-## Agent 0 — Architect / scaffold (run first, sequentially)
-You are the principal software architect and bootstrap engineer. Implement a usable scaffold in this repository, not just a theoretical plan.
-1. Inspect repo and AGENTS.md. Define original English Trainer MVP, both Telegram Mini App and standalone Web/PWA.
-2. Select simple modular-monolith FastAPI architecture, `backend/app`, `frontend`, `bot`, `content`, `compose.yaml`. One API backend, separate Aiogram bot process importing shared services; do NOT create a second backend. Locate the extended internal MetaORM in ABIE (not PyPI), inspect its actual implementation and tests, pin the source revision, reuse its repository/model/session conventions and validate migrations. Do not substitute another ORM without approval. Target repo is public; do not copy private ABIE source into it without explicit authorization. If access is blocked, report it. Avoid architecture astronomy and repositories with no purpose.
-3. Create `docs/decisions/0001-architecture.md`, `docs/data-model.md`, `docs/openapi-contract.md`, `docs/content-format.md`, include schema for lessons/blocks, words, personal associations, exercises and attempts, training sessions, AI generation, voice eventuality. Define IDs UUID and ownership constraints.
-4. Implement project skeleton, pinned dependency manifests / lock files where possible; minimal FastAPI lifespan/configuration, health endpoint, dev .env example, tests, Docker Compose API/Postgres/frontend/bot (bot optional when token absent), lint/test commands, CI. Prefer Vue 3 + TS + Vite. Add simple initial API and mobile app shell.
-5. Auth: Telegram initData backend validation with age and HMAC; explicit DEV_AUTH local mode; independent user UUID. No secrets in repo. Deployable frontend even outside Telegram.
-6. Make `docker compose up --build` runnable and show actual command outputs if execution possible.
-7. Commit changes on `feat/architecture`; open PR against main. Clearly list where agents may safely write.
-Acceptance: architecture docs exist, API runs and /health works, frontend builds, migration mechanism works, smoke tests pass. Do not start further agents until contracts are fixed.
+## Агент 0 (Agent 0) — архитектор и создание каркаса
 
-## Agent 1 — Backend learning domain (after Agent 0)
-Work in your own `feat/backend-learning` branch/worktree rebased from integrated Agent 0.
-Own `backend/app/courses`, `lessons`, `vocabulary`, `exercises`, `training`, `progress` and corresponding migrations. Follow frozen docs/openapi-contract.md; changes only after coordination. Models, repositories, services, Pydantic schemas, routers. JSON lesson blocks: theory, table, simple diagram, example, quiz, vocabulary, voice-training placeholder. Lessons list/details; word list/detail; exercise answer checking (store accepted answers, avoid checking only client-side); append-only attempts; per-user progress; pagination and authorization. Tests for ownership, transactions and correctness; sample seed ingestion. Never touch frontend or AI integrations. Open PR.
+Ты ведущий архитектор и разработчик базовой структуры. Реализуй запускаемый каркас репозитория, а не только теоретический проект.
 
-## Agent 2 — Frontend application (after Agent 0)
-Work in separate `feat/frontend` branch/worktree. Own only `frontend/`. Implement beautiful clear mobile-first Telegram Mini App and browser UI with Vue 3 + TypeScript. Screens Home, 16 Lessons, Lesson blocks (theory, tables, diagrams, exercises), Vocabulary word cards and personal association editing, Training screen with buttons, Progress. Loading/empty/error states, keyboard accessibility, theme adaptation, refresh persistence. Real API calls matching contract; mocks only for standalone local preview and clearly marked. Isolate Telegram code and use auth adapter. Do not implement speech yet. Build/tests and screenshots or manual smoke instructions. Open PR.
+1. Изучи репозиторий, AGENTS.md и границы MVP. Определи структуру авторского тренажёра английского для Telegram Mini App и обычного Web/PWA.
+2. Спроектируй простой модульный монолит FastAPI: `backend/app`, `frontend`, `bot`, `content`, `compose.yaml`. Один API-backend, отдельный процесс Aiogram, импортирующий общие сервисы приложения. Не создавай второй backend. Найди расширенную внутреннюю MetaORM в ABIE (не PyPI), изучи реализацию и тесты, зафиксируй исходную ревизию, переиспользуй соглашения о моделях, репозиториях и сессиях, проверь миграции. Не меняй ORM без согласования. Целевой репозиторий публичный: не копируй приватный код ABIE без явного разрешения. Если нет доступа, сообщи о блокере. Избегай избыточной архитектуры и бессмысленных обёрток.
+3. Создай `docs/decisions/0001-architecture.md`, `docs/data-model.md`, `docs/openapi-contract.md`, `docs/content-format.md`. Опиши схемы уроков и блоков, слов, личных ассоциаций, упражнений и попыток, тренировочных сессий, генерации ИИ и будущих голосовых функций. Определи UUID и ограничения принадлежности данных.
+4. Реализуй каркас, манифесты с фиксированными зависимостями и lock-файлы где возможно; минимальные FastAPI lifespan и конфигурацию, эндпоинт здоровья, пример .env, тесты, Docker Compose для API/PostgreSQL/frontend/бота (бот необязателен без токена), команды линтинга и тестов, CI. Предпочтителен Vue 3 + TypeScript + Vite. Добавь начальное API и мобильную оболочку приложения.
+5. Реализуй проверку Telegram initData на backend с контролем срока действия и HMAC, явный локальный режим DEV_AUTH, независимый UUID пользователя. Не сохраняй секреты в репозитории. Frontend должен работать и вне Telegram.
+6. Обеспечь запуск через `docker compose up --build`, приведи фактические результаты проверок, если окружение позволяет выполнить команды.
+7. Зафиксируй изменения в `feat/architecture`, открой PR в main. Явно укажи зоны ответственности последующих агентов.
 
-## Agent 3 — Content (after Agent 0)
-Work in separate `feat/content` branch/worktree. Own `content/` and `docs/curriculum.md`. Produce complete original outline for 16 lessons, only first 1–2 lessons fully authored (clear tables, examples, grammar notes and verified answer variants), 100–150 curated common words, 30–50 initial practice phrases, 15–25 exercises. Ensure linguistic correctness and distinguish tense/aspect rather than oversimplify. Output validated JSON per docs/content-format.md; repeatable seed process is integrated via agreed import contract without editing other agents' files. No copied lectures or branded course text. Include a validation script in content/ if needed. Open PR.
+**Приёмка:** архитектурная документация создана; API запускается и /health отвечает; frontend собирается; механизм миграций проверен; базовые тесты проходят. Остальных агентов не запускать, пока контракты не зафиксированы.
 
-## Agent 4 — Mnemonics / AI (after Agent 0; coordinate with backend agent)
-Own `backend/app/associations` and `backend/app/integrations/ai`; agree migration owner with Agent 1 before changes (prefer Agent 1 owns migration). Implement personal editable association, list history of AI suggestion variants, regenerate, select/save, optional generated SVG art. Server-side AI adapter, local deterministic fake adapter for keyless demo, rate limits and generation timeouts, safe SVG sanitization and caching by normalized prompt+model+version. No arbitrary scripts, external URLs, foreignObject or unsafe XML; reject unsupported SVG. Expose contracted endpoints, tests for XSS, authorization, idempotency, cost limits and fallback. Open PR.
+## Агент 1 — backend учебных модулей (после агента 0)
 
-## Agent 5 — Speech + phrase checking (start only after backend/frontend integrations)
-Work on `feat/voice` once first features are merged. Implement tap-to-record STT for dictation and phrase practice; TTS audio generation and caching; text normalization + acceptable answer variants with rule checks, LLM only for ambiguity and explanations, no grade penalties on STT uncertainty; record training outcomes. Voice navigation is a later scope; buttons remain primary. Feature flag when provider not configured. Telegram Android/iOS permissions must be manually tested; do not claim background audio is supported without testing. Add tests and open PR.
+Работай в отдельной ветке или worktree `feat/backend-learning` на основе интегрированного результата агента 0.
 
-## Agent 6 — Integrator / QA
-After PRs, review contract adherence, resolve migrations and dependencies, merge sequentially; run compose build, migrations, seeds, API and frontend tests, attempt a real end-to-end session; test browser and Telegram, auth, safe association saving, repeat requests, rate limits, CORS and fallback without paid API keys. Document known issues and launch instructions, open fix PR if needed.
+Твоя зона — `backend/app/courses`, `lessons`, `vocabulary`, `exercises`, `training`, `progress` и соответствующие миграции. Следуй зафиксированному `docs/openapi-contract.md`; изменения согласовывай.
 
-## Recommended sequence
-Wave 0: Architect only.
-Wave 1 parallel: Backend, Frontend, Content. Mnemonics may start in separate worktree after DB ownership agreed.
-Wave 2: Integrate + test.
-Wave 3: Speech and voice features only if Wave 2 passes. Business pilot needs a polished core, not untested voice.
+- Реализуй модели на MetaORM, репозитории, сервисы, схемы Pydantic, маршрутизаторы.
+- Поддержи JSON-блоки уроков: теория, таблица, простая схема, пример, тест, словарь и заготовка голосовой тренировки.
+- Реализуй список и детали уроков и слов, проверку ответов на сервере по допустимым вариантам, историю попыток без перезаписи, прогресс пользователя, пагинацию и авторизацию.
+- Добавь тесты принадлежности данных, транзакций и корректности проверки; обеспечь импорт начальных материалов.
+- Не изменяй frontend и интеграции ИИ. Открой PR.
+
+## Агент 2 — frontend приложения (после агента 0)
+
+Работай в отдельной ветке или worktree `feat/frontend`. Твоя зона — только `frontend/`.
+
+- Создай понятный, аккуратный mobile-first интерфейс Telegram Mini App и браузерной версии на Vue 3 + TypeScript.
+- Экраны: главная, список 16 уроков, блоки урока (теория, таблицы, схемы, упражнения), карточки слов и редактирование личных ассоциаций, тренировка с кнопками, прогресс.
+- Предусмотри загрузку, пустые состояния, ошибки, доступность с клавиатуры, адаптацию темы и сохранение данных после обновления страницы.
+- Используй реальные запросы по API-контракту. Заглушки допускаются только в явно обозначенном локальном режиме просмотра.
+- Изолируй Telegram SDK и используй адаптер авторизации. Пока не добавляй распознавание речи.
+- Проверь сборку и тесты, приложи скриншоты или инструкции ручной проверки. Открой PR.
+
+## Агент 3 — учебные материалы (после агента 0)
+
+Работай в отдельной ветке или worktree `feat/content`. Твоя зона — `content/` и `docs/curriculum.md`.
+
+- Подготовь оригинальный план всех 16 уроков. Первые 1–2 урока наполни полностью: понятными таблицами, примерами, грамматическими пояснениями и проверенными вариантами ответов.
+- Подготовь 100–150 распространённых слов, 30–50 начальных фраз и 15–25 упражнений.
+- Проверь грамматику, естественность английского и переводы. Не смешивай время и аспект и не упрощай правила до ошибок.
+- Сохрани материалы в валидированном JSON согласно `docs/content-format.md`. Обеспечь повторяемый импорт по согласованному контракту без изменения файлов других агентов.
+- Не копируй чужие лекции или фирменные материалы курса. При необходимости добавь скрипт проверки в content/.
+- Открой PR.
+
+## Агент 4 — мнемотехника и ИИ (после агента 0, с согласованием backend)
+
+Твоя зона — `backend/app/associations` и `backend/app/integrations/ai`. До изменений согласуй владельца миграций с агентом 1; предпочтительно, чтобы миграциями управлял агент 1.
+
+- Реализуй редактируемую личную ассоциацию, историю предложенных ИИ вариантов, повторную генерацию, выбор и сохранение варианта, необязательную SVG-иллюстрацию.
+- Добавь серверный адаптер ИИ и детерминированную локальную заглушку для демонстрации без ключа. Ограничивай число запросов и расходы, устанавливай тайм-ауты.
+- Очищай SVG и кешируй результат по нормализованному промпту, модели и версии. Запрещены произвольные скрипты, внешние URL, foreignObject и небезопасный XML; неподдерживаемые SVG отклоняй.
+- Реализуй согласованные эндпоинты. Добавь тесты защиты от XSS, авторизации, идемпотентности, бюджетных ограничений и резервного поведения при сбоях.
+- Открой PR.
+
+## Агент 5 — голос и проверка фраз (после интеграции backend и frontend)
+
+Работай в `feat/voice` после объединения основных функций.
+
+- Реализуй запись по кнопке и STT для диктовки и тренировки фраз, TTS для озвучивания и кеширование аудио.
+- Нормализуй текст и проверяй допустимые варианты ответа с учётом правил. LLM используй для неоднозначных случаев и объяснений.
+- Не штрафуй ученика при ненадёжном распознавании речи. Сохраняй результаты тренировок.
+- Голосовая навигация — последующий этап; кнопки остаются основным интерфейсом.
+- Предусмотри отключение функций флагом, если провайдер не настроен.
+- Разрешения микрофона Telegram на Android/iOS требуют ручной проверки. Не заявляй о поддержке фонового аудио без тестирования.
+- Добавь тесты и открой PR.
+
+## Агент 6 — интегратор и тестирование
+
+После подготовки PR проверь соответствие контрактам, разреши конфликты миграций и зависимостей, последовательно объедини изменения.
+
+- Запусти сборку Docker Compose, миграции, импорт начального контента, тесты API и frontend.
+- Попробуй полный сквозной пользовательский сценарий.
+- Проверь браузер и Telegram, авторизацию, безопасное сохранение ассоциаций, повторные запросы, ограничения частоты, CORS и работу без платных ключей API.
+- Задокументируй известные ограничения и инструкции запуска. При необходимости открой PR с исправлениями.
+
+## Рекомендуемая последовательность
+
+- Волна 0: только архитектор.
+- Волна 1: параллельно backend, frontend и контент. Мнемотехника может стартовать в отдельном worktree после согласования ответственности за БД.
+- Волна 2: интеграция и тестирование.
+- Волна 3: голосовые функции после успешной проверки волны 2. Для пилота со школами нужна качественная основа, а не непроверенные голосовые возможности.
