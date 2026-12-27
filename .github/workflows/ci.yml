@@ -30,7 +30,7 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     env:
-      PYTHONPATH: backend
+      PYTHONPATH: .
       DATABASE_URL: postgresql+asyncpg://eng:test@localhost:5432/eng_test
       TEST_DATABASE_URL: postgresql+asyncpg://eng:test@localhost:5432/eng_test
       SESSION_SECRET: ci-test-session-secret-not-for-production
@@ -85,7 +85,7 @@ jobs:
       - name: Тесты PostgreSQL
         run: uv run --no-sync pytest -q
       - name: Согласованность OpenAPI
-        run: uv run --no-sync python -m app.core.export_openapi && git diff --exit-code -- docs/openapi.json
+        run: uv run --no-sync python -m backend.app.core.export_openapi && git diff --exit-code -- docs/openapi.json
       - name: Проверка конфигурации Compose
         env:
           METAORM_GITHUB_TOKEN: placeholder-for-config-only
@@ -114,6 +114,20 @@ jobs:
           persist-credentials: false
       - name: Проверка стека хранилища и журналов
         run: sh infra/smoke-compose.sh
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.15'
+      - name: Проверка Python S3-клиента на MinIO
+        env:
+          PYTHONPATH: .
+          S3_ENABLED: 'true'
+          S3_ENDPOINT_URL: http://127.0.0.1:9000
+        # Изолированная uv-среда с теми же версиями, без приватной MetaORM.
+        run: >
+          uv run --no-project --python 3.14
+          --with pydantic==2.13.4 --with pydantic-settings==2.15.0
+          --with aioboto3==15.5.0 --with botocore==1.40.61 --with loguru==0.7.3
+          python infra/smoke_s3.py
       - name: Диагностика инфраструктуры
         if: failure()
         run: docker compose logs --tail=100 minio minio-init loki promtail grafana

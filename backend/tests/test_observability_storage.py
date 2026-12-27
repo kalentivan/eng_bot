@@ -8,11 +8,12 @@ from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
+from botocore.exceptions import ClientError
+
 from backend.app.core.config import Settings
 from backend.app.core.logging import configure_logging, log_context, logger
 from backend.app.integrations.s3 import S3
 from backend.app.integrations.s3.curriculum import publish_curriculum
-from botocore.exceptions import ClientError
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -27,8 +28,13 @@ def test_logging_json(capsys, monkeypatch):
         logging.getLogger("test.integration").warning("Стандартный logging")
         logger.bind(http_path="/ready", status_code=200).info("HTTP-запрос завершён")
         logger.bind(http_path="/ready", status_code=503).warning("HTTP-запрос завершён")
+        private_value = "private answer text"
+        try:
+            raise RuntimeError(private_value)
+        except RuntimeError:
+            logger.exception("Ошибка проверки")
     messages = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert len(messages) == 3
+    assert len(messages) == 4
     assert messages[0]["trace_id"] == trace
     assert messages[0]["service"] == "test"
     assert messages[0]["user_id"] == "internal"
@@ -36,6 +42,9 @@ def test_logging_json(capsys, monkeypatch):
     assert "hidden-value" not in messages[0]["message"]
     assert messages[1]["trace_id"] == trace
     assert messages[2]["status_code"] == 503
+    assert messages[3]["exception_type"] == "RuntimeError"
+    # Даже текст строки исходника не должен раскрывать значение исключения.
+    assert "private answer text" not in json.dumps(messages[3])
 
 
 @pytest.mark.asyncio

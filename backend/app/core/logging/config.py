@@ -26,7 +26,7 @@ _ACCESS_STATUS_RE = re.compile(r'"\s+(\d{3})(?:\s|$)')
 
 _TELEGRAM_BOT_TOKEN_RE = re.compile(r"(https://api\.telegram\.org/bot)[^/\s]+", re.IGNORECASE)
 _SENSITIVE_QUERY_RE = re.compile(
-    r"([?&](?:token|api[_-]?key|access[_-]?token|key|secret)=)[^&\s]+",
+    r"([?&](?:token|api[_-]?key|access[_-]?token|key|secret|x-amz-signature|x-amz-credential|x-amz-security-token)=)[^&\s]+",
     re.IGNORECASE,
 )
 
@@ -47,6 +47,13 @@ _SENSITIVE_KEYS = {
     "credentials",
     "aws_secret_access_key",
     "aws_access_key_id",
+    "s3_access_key",
+    "s3_secret_key",
+    "minio_root_password",
+    "grafana_admin_password",
+    "postgres_password",
+    "database_url",
+    "presigned_url",
 }
 _BEARER_RE = re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9._~+/-]+=*")
 _JWT_RE = re.compile(r"eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
@@ -111,12 +118,13 @@ def _exception_text(record: dict[str, Any]) -> str | None:
     exception = record.get("exception")
     if exception is None:
         return None
+    # Сообщения исключений ORM/валидации могут включать исходный SQL payload
+    # или ввод пользователя. Сохраняем тип и стек без произвольного exc.value.
     try:
-        return "".join(
-            traceback.format_exception(exception.type, exception.value, exception.traceback)
-        )
+        frames = "".join(traceback.format_tb(exception.traceback))
+        return f"{frames}{exception.type.__name__}" if exception.type else frames
     except Exception:
-        return str(exception)
+        return "Стек исключения недоступен"
 
 
 def _health_log_mode() -> str:
@@ -210,7 +218,6 @@ def _json_sink(message) -> None:
     if exception:
         exc = record.get("exception")
         payload["exception_type"] = getattr(getattr(exc, "type", None), "__name__", None)
-        payload["exception_message"] = _redact_secrets(str(getattr(exc, "value", "") or ""))
         payload["traceback"] = _redact_secrets(exception)
     sys.stdout.write(
         json.dumps(payload, ensure_ascii=False, default=str, separators=(",", ":")) + "\n"

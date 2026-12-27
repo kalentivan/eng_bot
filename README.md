@@ -55,12 +55,12 @@ uv lock --check
 
 Укажите `DATABASE_URL=postgresql+asyncpg://eng:пароль@localhost:5432/eng`
 в локальной `.env` (БД и роль должны существовать). Используйте шаблон `.env.example`,
-включая `PYTHONPATH=backend`. Команды из корня:
+включая `PYTHONPATH=.`. Команды из корня:
 
 ```bash
 uv run --env-file .env alembic upgrade head
-uv run --env-file .env python -m app.core.seed
-uv run --env-file .env uvicorn app.main:create_app --factory --port 8000
+uv run --env-file .env python -m backend.app.core.seed
+uv run --env-file .env uvicorn backend.app.main:create_app --factory --port 8000
 ```
 
 В другом терминале:
@@ -95,7 +95,7 @@ npm run build
 Для обновления контракта (не меняйте без согласования):
 
 ```bash
-uv run --env-file .env python -m app.core.export_openapi
+uv run --env-file .env python -m backend.app.core.export_openapi
 cd frontend
 npm run generate:api
 npm run build

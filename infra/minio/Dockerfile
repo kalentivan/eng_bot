@@ -3,6 +3,7 @@
 FROM golang:1.24.9-bookworm AS builder
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local
 WORKDIR /src
+RUN mkdir -p /out
 RUN git clone --depth 1 --branch RELEASE.2025-10-15T17-29-55Z https://github.com/minio/minio.git minio \
     && test "$(git -C minio rev-parse HEAD)" = 9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a \
     && cd minio \

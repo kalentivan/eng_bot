@@ -104,3 +104,28 @@ curl -f http://localhost:8000/ready
 должны появиться записи с полем trace_id. В консоли MinIO проверьте наличие
 `curriculum/current.json` и двух версионных объектов. Повторный запуск
 `docker compose run --rm migrate` не создаёт дубликаты ключей.
+
+## Фактические проверки
+
+- Тесты Python на SQLite и PostgreSQL: 15 успешных; схема Alembic согласована, экспорт OpenAPI не изменился.
+- Loki 3.5.0 и Promtail 3.5.0: собственные валидаторы приняли конфигурации.
+  При локальном запуске обеих программ реальная JSON-запись Loguru прошла
+  через pipeline Promtail (файловый источник вместо недоступного Docker API)
+  и была получена из Loki запросом по service, level и trace_id.
+- S3-клиент: проверка HTTP через локальный S3-эмулятор Moto прошла, включая
+  PUT/GET/HEAD, поток, файловую передачу, ссылку с подписью, DELETE
+  и повторную публикацию снимка курса.
+- Официальный исходник MinIO успешно скомпилирован отдельным Go toolchain
+  версии 1.24.9. Локальный запуск без Docker заблокирован ограничениями
+  песочницы (netlink: operation not permitted), поэтому полноценный
+  Docker/MinIO smoke не считается пройденным локально.
+- Docker Compose v2: конфигурация валидна. Отдельная задача CI
+  `infrastructure` проверяет контейнеры, политики MinIO, Docker discovery,
+  Grafana datasource/дашборд и Python S3-клиент на настоящем MinIO,
+  независимо от приватной зависимости MetaORM.
+- Первый полный контейнерный smoke в GitHub Actions прошёл успешно:
+  [run 52142100098, infrastructure](https://github.com/kalentivan/eng_bot/actions/runs/52142100098).
+  Подтверждены запуск образа из официального исходника, два выполнения init,
+  запись/чтение/удаление с сервисной учётной записью, запрет создания чужого
+  бакета, обнаружение контейнера Promtail и запрос через Grafana к Loki.
+  Backend CI ожидает секрет `METAORM_READ_TOKEN`; frontend CI успешен.

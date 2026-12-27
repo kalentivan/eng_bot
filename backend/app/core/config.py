@@ -1,4 +1,5 @@
 from pathlib import Path
+from urllib.parse import urlparse
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -36,6 +37,29 @@ class Settings(BaseSettings):
             self.s3_access_key.get_secret_value() and self.s3_secret_key.get_secret_value()
         ):
             raise ValueError("Для S3_ENABLED нужны S3_ACCESS_KEY и S3_SECRET_KEY")
+        if self.s3_enabled:
+            endpoint = urlparse(self.s3_endpoint_url)
+            if (
+                endpoint.scheme not in {"http", "https"}
+                or not endpoint.hostname
+                or endpoint.username
+                or endpoint.password
+                or endpoint.query
+                or endpoint.fragment
+            ):
+                raise ValueError("S3_ENDPOINT_URL должен быть HTTP(S) URL без учётных данных")
+        if self.health_log_mode not in {"off", "dot", "full"}:
+            raise ValueError("HEALTH_LOG_MODE: off, dot или full")
+        if self.log_level.upper() not in {
+            "TRACE",
+            "DEBUG",
+            "INFO",
+            "SUCCESS",
+            "WARNING",
+            "ERROR",
+            "CRITICAL",
+        }:
+            raise ValueError("Неизвестный LOG_LEVEL")
         if self.log_format not in {"json", "console"}:
             raise ValueError("LOG_FORMAT: json или console")
         return self

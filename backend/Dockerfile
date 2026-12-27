@@ -2,7 +2,7 @@
 FROM python:3.14-slim
 COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
 WORKDIR /workspace
-ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 PATH="/workspace/.venv/bin:$PATH" PYTHONPATH="/workspace/backend:/workspace"
+ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 PATH="/workspace/.venv/bin:$PATH" PYTHONPATH="/workspace"
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY pyproject.toml uv.lock ./
 # Токен нужен только для скачивания MetaORM; BuildKit не сохраняет его в слое образа.
@@ -17,4 +17,4 @@ COPY content ./content/
 RUN groupadd --system trainer && useradd --system --gid trainer --home-dir /workspace trainer
 USER trainer
 EXPOSE 8000
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "backend.app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

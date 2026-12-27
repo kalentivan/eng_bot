@@ -8,11 +8,12 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
+
 from backend.app.core.config import Settings
 from backend.app.core.persistence import create_container
 from backend.app.core.seed import seed
 from backend.app.main import create_app
-from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -48,7 +49,9 @@ def test_learning_flow(database):
         app_env="development", dev_auth=True, database_url=database, session_secret="test" * 12
     )
     with TestClient(create_app(settings)) as client:
-        assert client.get("/health").json() == {"status": "ok"}
+        health = client.get("/health")
+        assert health.json() == {"status": "ok"}
+        assert health.headers["x-trace-id"]
         assert client.get("/ready").status_code == 200
         assert client.get("/api/v1/lessons").status_code == 401
         headers = login(client)
@@ -99,3 +102,38 @@ def test_production_no_dev_login(database):
         )
     ) as client:
         assert client.post("/api/v1/auth/dev", json={"device_id": str(uuid4())}).status_code == 404
+
+
+def test_s3_readiness(database, monkeypatch):
+    class Storage:
+        unavailable = False
+
+        def __init__(self, _settings):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            pass
+
+        async def check_bucket(self):
+            if self.unavailable:
+                raise RuntimeError("Недоступен бакет")
+
+    monkeypatch.setattr("backend.app.main.S3", Storage)
+    with TestClient(
+        create_app(
+            Settings(
+                database_url=database,
+                session_secret="test" * 12,
+                s3_enabled=True,
+                s3_access_key="test-key",
+                s3_secret_key="test-secret",
+            )
+        )
+    ) as client:
+        assert client.get("/ready").status_code == 200
+        client.app.state.storage.unavailable = True
+        assert client.get("/ready").status_code == 503
+        assert client.get("/health").status_code == 200
