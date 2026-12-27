@@ -19,6 +19,8 @@ x-backend: &backend
     AI_BASE_URL: ${AI_BASE_URL:-https://api.openai.com/v1}
     AI_API_KEY: ${AI_API_KEY:-}
     AI_MODEL: ${AI_MODEL:-}
+    AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-20}
+    AI_MINUTE_LIMIT: ${AI_MINUTE_LIMIT:-6}
     STT_ENABLED: ${STT_ENABLED:-false}
     STT_BASE_URL: ${STT_BASE_URL:-https://api.openai.com/v1}
     STT_API_KEY: ${STT_API_KEY:-}

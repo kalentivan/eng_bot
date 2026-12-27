@@ -86,16 +86,49 @@ jobs:
         run: uv run --no-sync pytest -q
       - name: Согласованность OpenAPI
         run: uv run --no-sync python -m backend.app.core.export_openapi && git diff --exit-code -- docs/openapi.json
-      - name: Проверка конфигурации Compose
+      - name: Полный запуск Docker Compose и проверка приложения
+        env:
+          METAORM_GITHUB_TOKEN: ${{ secrets.METAORM_READ_TOKEN }}
+          POSTGRES_PASSWORD: ci-postgres-test-only
+          MINIO_ROOT_USER: engadmin
+          MINIO_ROOT_PASSWORD: ci-minio-admin-password
+          S3_ACCESS_KEY: engapp
+          S3_SECRET_KEY: ci-minio-service-password
+          GRAFANA_ADMIN_PASSWORD: ci-grafana-admin-password
+          APP_ENV: development
+          DEV_AUTH: 'true'
+          AI_PROVIDER: demo
+          TTS_ENABLED: 'true'
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build api frontend
+          python infra/smoke_application.py
+          docker compose run --rm --no-deps bot
+      - name: Диагностика полного запуска
+        if: failure()
+        run: |
+          if [ -n "$(docker compose ls -q | grep '^eng-trainer$' || true)" ]; then
+            docker compose logs --tail=80 api frontend migrate minio-init || true
+          fi
         env:
           METAORM_GITHUB_TOKEN: placeholder-for-config-only
-          POSTGRES_PASSWORD: example-for-config-only
+          POSTGRES_PASSWORD: ci-postgres-test-only
           MINIO_ROOT_USER: engadmin
-          MINIO_ROOT_PASSWORD: example-for-config-only
+          MINIO_ROOT_PASSWORD: ci-minio-admin-password
           S3_ACCESS_KEY: engapp
-          S3_SECRET_KEY: example-for-config-only
-          GRAFANA_ADMIN_PASSWORD: example-for-config-only
-        run: docker compose config --quiet
+          S3_SECRET_KEY: ci-minio-service-password
+          GRAFANA_ADMIN_PASSWORD: ci-grafana-admin-password
+      - name: Остановка полного стека
+        if: always()
+        run: docker compose down -v
+        env:
+          METAORM_GITHUB_TOKEN: placeholder-for-config-only
+          POSTGRES_PASSWORD: ci-postgres-test-only
+          MINIO_ROOT_USER: engadmin
+          MINIO_ROOT_PASSWORD: ci-minio-admin-password
+          S3_ACCESS_KEY: engapp
+          S3_SECRET_KEY: ci-minio-service-password
+          GRAFANA_ADMIN_PASSWORD: ci-grafana-admin-password
   infrastructure:
     runs-on: ubuntu-latest
     timeout-minutes: 30

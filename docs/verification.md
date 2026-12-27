@@ -11,7 +11,11 @@
   тестовый WAV; не считать это проверкой звучания eSpeak или Telegram WebView.
 - Настоящие MinIO, Grafana, Loki, Promtail и Python S3-клиент проверены
   на GitHub Actions (см. observability-storage.md). Отдельно проверяется TTS.
-- Полный запуск backend-образа на CI требует секрет METAORM_READ_TOKEN.
+- В CI добавлен полный запуск Docker Compose (migrate, API, frontend,
+  MinIO и проверка запуска бота без токена); HTTP-сценарий
+  `infra/smoke_application.py` проходит через Nginx и проверяет реальные
+  уроки, ответ, SVG, прогресс и двуязычную TTS. Полный запуск backend-образа
+  на CI требует секрет METAORM_READ_TOKEN.
   В рабочей среде доступ к приватной библиотеке проверялся по точному
   снимку исходного пакета, совпадающему с Git-ревизией в uv.lock.
 

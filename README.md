@@ -113,7 +113,11 @@ npm run build
 но рабочая БД приложения — PostgreSQL. Проверки включают подпись Telegram,
 срок действия, JWT, запрет dev-режима, принадлежность данных, повтор попытки,
 миграцию, импорт и прогресс. Для CI нужно добавить секрет `METAORM_READ_TOKEN`
-в Settings → Secrets and variables → Actions этого репозитория.
+в Settings → Secrets and variables → Actions этого репозитория. CI также
+собирает и запускает полный Compose, проверяя API через frontend. Для
+отдельного тестового экземпляра с `DEV_AUTH=true`, `AI_PROVIDER=demo`,
+`TTS_ENABLED=true` сквозной HTTP-тест можно повторить командой
+`python infra/smoke_application.py` (создаёт тестового пользователя).
 
 Для обновления контракта (не меняйте без согласования):
 

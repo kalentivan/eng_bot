@@ -24,7 +24,9 @@ def test_logging_json(capsys, monkeypatch):
     capsys.readouterr()
     trace = str(uuid4())
     with log_context(trace_id=trace):
-        logger.bind(user_id="internal", token="private-value").info("Тест Bearer hidden-value")
+        logger.bind(user_id="internal", token="private-value").info(
+            "Тест Bearer hidden-value; JWT eyJabc123.part2.part3; Telegram 123456789:abcdefghijklmnopqrstuvwxyz"
+        )
         logging.getLogger("test.integration").warning("Стандартный logging")
         logger.bind(http_path="/ready", status_code=200).info("HTTP-запрос завершён")
         logger.bind(http_path="/ready", status_code=503).warning("HTTP-запрос завершён")
@@ -40,6 +42,8 @@ def test_logging_json(capsys, monkeypatch):
     assert messages[0]["user_id"] == "internal"
     assert messages[0]["token"] == "***"
     assert "hidden-value" not in messages[0]["message"]
+    assert "eyJabc123.part2.part3" not in messages[0]["message"]
+    assert "123456789:abcdefghijklmnopqrstuvwxyz" not in messages[0]["message"]
     assert messages[1]["trace_id"] == trace
     assert messages[2]["status_code"] == 503
     assert messages[3]["exception_type"] == "RuntimeError"
