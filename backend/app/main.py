@@ -8,6 +8,7 @@ from sqlalchemy import text
 
 from app.associations import router as associations
 from app.auth import router as auth
+from app.auth.security import InvalidAuth
 from app.core import model_registry  # noqa: F401
 from app.core.config import Settings
 from app.core.errors import Conflict, NotFound
@@ -50,11 +51,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_headers=["Authorization", "Content-Type"],
         )
 
-    @app.get("/health")
+    @app.get("/health", summary="Состояние процесса")
     async def health():
         return {"status": "ok"}
 
-    @app.get("/ready")
+    @app.get("/ready", summary="Готовность базы данных")
     async def ready(request: Request):
         try:
             async with request.app.state.container.transaction() as session:
@@ -63,9 +64,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return JSONResponse(status_code=503, content={"status": "unavailable"})
         return {"status": "ok"}
 
-    @app.get("/api/v1/config", response_model=PublicConfig)
+    @app.get("/api/v1/config", response_model=PublicConfig, summary="Доступные возможности")
     async def config():
         return {"dev_auth": settings.dev_auth, "ai_enabled": False, "voice_enabled": False}
+
+    @app.exception_handler(InvalidAuth)
+    async def invalid_auth(request: Request, exc: InvalidAuth):
+        return JSONResponse(status_code=401, content={"detail": str(exc)})
 
     @app.exception_handler(NotFound)
     async def not_found(request: Request, exc: NotFound):

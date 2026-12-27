@@ -1,4 +1,5 @@
 """Адаптер Telegram: запускает Mini App и использует общие сервисы backend."""
+
 import asyncio
 import logging
 from urllib.parse import urlparse
@@ -32,9 +33,15 @@ async def main():
             return
         user = message.from_user
         await services.users.telegram(user.id, user.full_name)
-        keyboard = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
-            text="Открыть тренажёр", web_app=WebAppInfo(url=settings.webapp_url)
-        )]])
+        keyboard = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(
+                        text="Открыть тренажёр", web_app=WebAppInfo(url=settings.webapp_url)
+                    )
+                ]
+            ]
+        )
         await message.answer("Привет! Изучайте английский в удобном темпе.", reply_markup=keyboard)
 
     dispatcher = Dispatcher()

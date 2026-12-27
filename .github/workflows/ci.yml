@@ -1,0 +1,93 @@
+name: Проверка MVP
+on:
+  push:
+    branches: [main, feat/architecture]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run generate:api && git diff --exit-code -- src/api/schema.d.ts
+      - run: npm run build
+  backend:
+    # Не передавать приватные секреты в PR из сторонних форков.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: backend
+      DATABASE_URL: postgresql+asyncpg://eng:test@localhost:5432/eng_test
+      TEST_DATABASE_URL: postgresql+asyncpg://eng:test@localhost:5432/eng_test
+      SESSION_SECRET: ci-test-session-secret-not-for-production
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: eng
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: eng_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eng -d eng_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.15'
+          enable-cache: true
+      - name: Установка зависимостей через uv
+        env:
+          METAORM_READ_TOKEN: ${{ secrets.METAORM_READ_TOKEN }}
+        run: |
+          if [ -z "$METAORM_READ_TOKEN" ]; then
+            echo "::error::Добавьте METAORM_READ_TOKEN с доступом на чтение к kalentivan/metaorm"
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/metaorm-askpass" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            *Username*) echo x-access-token ;;
+            *) printf '%s\n' "$METAORM_READ_TOKEN" ;;
+          esac
+          SH
+          chmod 700 "$RUNNER_TEMP/metaorm-askpass"
+          GIT_ASKPASS="$RUNNER_TEMP/metaorm-askpass" GIT_TERMINAL_PROMPT=0 uv sync --locked
+          rm "$RUNNER_TEMP/metaorm-askpass"
+      - name: Линтинг
+        run: uv run --no-sync ruff check backend/app backend/tests bot
+      - name: Миграции PostgreSQL
+        run: |
+          uv run --no-sync alembic upgrade head
+          uv run --no-sync alembic check
+          uv run --no-sync alembic downgrade base
+          uv run --no-sync alembic upgrade head
+      - name: Тесты PostgreSQL
+        run: uv run --no-sync pytest -q
+      - name: Согласованность OpenAPI
+        run: uv run --no-sync python -m app.core.export_openapi && git diff --exit-code -- docs/openapi.json
+      - name: Проверка конфигурации Compose
+        env:
+          METAORM_GITHUB_TOKEN: placeholder-for-config-only
+          POSTGRES_PASSWORD: example-for-config-only
+        run: docker compose config --quiet
