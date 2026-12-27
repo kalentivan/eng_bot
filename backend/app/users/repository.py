@@ -1,4 +1,5 @@
 from metaorm import BaseRepository
+
 from app.core.persistence import IdFilter, insert_for
 from app.users.models import User, UserTable
 
@@ -10,5 +11,5 @@ class UserRepository(BaseRepository[User], table=UserTable, filter_=IdFilter, dt
             stmt = stmt.on_conflict_do_update(
                 index_elements=[getattr(UserTable, identity)], set_={"name": user.name}
             ).returning(UserTable)
-            result = await session.execute(stmt)
+            result = await session.exec(stmt)
             return result.scalar_one().to_item()

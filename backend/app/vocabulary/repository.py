@@ -1,4 +1,5 @@
 from metaorm import BaseRepository
+
 from app.core.persistence import IdFilter
 from app.vocabulary.models import Word, WordTable
 

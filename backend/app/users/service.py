@@ -1,4 +1,5 @@
 from uuid import UUID, uuid4
+
 from app.core.persistence import IdFilter
 from app.users.models import User
 from app.users.repository import UserRepository

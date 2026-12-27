@@ -16,7 +16,17 @@ class ProgressService:
         for lesson in await self.lessons.list():
             ids = {e.id for e in exercises if e.lesson_id == lesson.id}
             solved = len(ids & correct_ids)
-            rows.append(LessonProgress(lesson_id=lesson.id, total=len(ids), correct=solved,
-                                       completed=lesson.published and bool(ids) and solved == len(ids)))
-        return Progress(attempts=len(attempts), correct_attempts=sum(a.correct for a in attempts),
-                        completed_lessons=sum(row.completed for row in rows), lessons=rows)
+            rows.append(
+                LessonProgress(
+                    lesson_id=lesson.id,
+                    total=len(ids),
+                    correct=solved,
+                    completed=lesson.published and bool(ids) and solved == len(ids),
+                )
+            )
+        return Progress(
+            attempts=len(attempts),
+            correct_attempts=sum(a.correct for a in attempts),
+            completed_lessons=sum(row.completed for row in rows),
+            lessons=rows,
+        )

@@ -1,5 +1,7 @@
 from typing import ClassVar
+
 from metaorm import Field
+
 from app.core.persistence import DTO, EntityTable
 
 

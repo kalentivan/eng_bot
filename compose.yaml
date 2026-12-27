@@ -1,0 +1,58 @@
+name: eng-trainer
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  environment:
+    APP_ENV: ${APP_ENV:-production}
+    DEV_AUTH: ${DEV_AUTH:-false}
+    DATABASE_URL: postgresql+asyncpg://eng:${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в .env}@postgres:5432/eng
+    SESSION_SECRET: ${SESSION_SECRET:?Укажите SESSION_SECRET в .env}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    WEBAPP_URL: ${WEBAPP_URL:-}
+    CONTENT_DIR: /workspace/content
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: eng
+      POSTGRES_USER: eng
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eng -d eng"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *backend
+    depends_on:
+      postgres: {condition: service_healthy}
+    command: ["sh", "-c", "alembic upgrade head && python -m app.core.seed"]
+  api:
+    <<: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+  bot:
+    <<: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    command: ["python", "-m", "bot.main"]
+volumes:
+  pgdata:

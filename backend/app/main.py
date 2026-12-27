@@ -1,21 +1,31 @@
 from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from sqlalchemy import text
-from app.core.config import Settings
+
+from app.associations import router as associations
+from app.auth import router as auth
 from app.core import model_registry  # noqa: F401
+from app.core.config import Settings
+from app.core.errors import Conflict, NotFound
 from app.core.persistence import create_container
 from app.core.services import Services
-from app.core.errors import Conflict, NotFound
-from app.auth import router as auth
 from app.courses import router as courses
-from app.lessons import router as lessons
-from app.vocabulary import router as vocabulary
-from app.associations import router as associations
 from app.exercises import router as exercises
-from app.training import router as training
+from app.lessons import router as lessons
 from app.progress import router as progress
+from app.training import router as training
+from app.vocabulary import router as vocabulary
+
+
+class PublicConfig(BaseModel):
+    dev_auth: bool
+    ai_enabled: bool
+    voice_enabled: bool
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
@@ -33,8 +43,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="English Trainer", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     if settings.cors_origins:
-        app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
-                           allow_methods=["GET", "POST", "PUT"], allow_headers=["Authorization", "Content-Type"])
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_methods=["GET", "POST", "PUT"],
+            allow_headers=["Authorization", "Content-Type"],
+        )
 
     @app.get("/health")
     async def health():
@@ -44,12 +58,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def ready(request: Request):
         try:
             async with request.app.state.container.transaction() as session:
-                await session.execute(text("SELECT 1"))
+                await session.exec(text("SELECT 1"))
         except Exception:
             return JSONResponse(status_code=503, content={"status": "unavailable"})
         return {"status": "ok"}
 
-    @app.get("/api/v1/config")
+    @app.get("/api/v1/config", response_model=PublicConfig)
     async def config():
         return {"dev_auth": settings.dev_auth, "ai_enabled": False, "voice_enabled": False}
 

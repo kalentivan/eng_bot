@@ -1,16 +1,15 @@
 # MetaORM
 
-Standalone extraction of the extended internal ABIE MetaORM, revision
-`a8ae944461f8615231298dcbb6597f06ae854bf2`, path `src/libs/metaorm`.
-Authorized by repository owner; this is **not** the PyPI namesake.
+Самостоятельное выделение расширенной внутренней MetaORM из ABIE:
+ревизия `a8ae944461f8615231298dcbb6597f06ae854bf2`, каталог `src/libs/metaorm`.
+Перенос разрешён владельцем репозитория. Это **не** одноимённый пакет PyPI.
 
-Import `metaorm`: BaseTable, BaseRepository, BaseFilter, RepositorySettings,
-RepositoriesContainer. CRUD, DTO mapping, filters, transaction context,
-nested transactions, bounded local admission, connection retry and PostgreSQL
-pooling are retained. The Redis client and NATS distributed maintenance/
-telemetry control plane are ABIE-specific and intentionally excluded from
-this standalone package; local pause/resume is available on the gate.
-No application secrets/config are included.
+Импорт `metaorm`: BaseTable, BaseRepository, BaseFilter, RepositorySettings,
+RepositoriesContainer. Сохранены CRUD, DTO, фильтры, контекст транзакций,
+вложенные транзакции, ограниченная локальная очередь допуска, повтор
+подключения и настройки пула PostgreSQL/PgBouncer. Redis и NATS-события
+управления инфраструктурой ABIE исключены из автономного пакета; шлюз
+допуска поддерживает локальные pause/resume.
 
-Install/test via `uv sync && uv run pytest`. Package name `eng-metaorm`
-avoids collision; import name is `metaorm`.
+Установка и тестирование: `uv sync --locked && uv run pytest`.
+Имя дистрибутива `eng-metaorm` исключает конфликт с PyPI; импорт `metaorm`.

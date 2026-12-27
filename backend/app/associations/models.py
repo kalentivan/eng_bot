@@ -1,8 +1,10 @@
+from datetime import datetime
 from typing import ClassVar
 from uuid import UUID
-from datetime import datetime
-from sqlalchemy import DateTime, UniqueConstraint
+
 from metaorm import Field
+from sqlalchemy import DateTime, UniqueConstraint
+
 from app.core.persistence import DTO, EntityTable
 
 

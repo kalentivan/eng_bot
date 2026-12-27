@@ -1,6 +1,6 @@
-from app.core import model_registry  # noqa: F401
 from app.associations.repository import AssociationRepository
 from app.associations.service import AssociationService
+from app.core import model_registry  # noqa: F401
 from app.courses.repository import CourseRepository
 from app.courses.service import CourseService
 from app.exercises.repository import AttemptRepository, ExerciseRepository
@@ -25,6 +25,7 @@ class Services:
         self.vocabulary = VocabularyService(repo(WordRepository))
         self.associations = AssociationService(repo(AssociationRepository), self.vocabulary)
         self.training = TrainingService(repo(TrainingSessionRepository))
-        self.exercises = ExerciseService(repo(ExerciseRepository), repo(AttemptRepository),
-                                         self.lessons, self.training)
+        self.exercises = ExerciseService(
+            repo(ExerciseRepository), repo(AttemptRepository), self.lessons, self.training
+        )
         self.progress = ProgressService(self.lessons, self.exercises, repo(AttemptRepository))

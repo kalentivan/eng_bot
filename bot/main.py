@@ -1,0 +1,51 @@
+"""Адаптер Telegram: запускает Mini App и использует общие сервисы backend."""
+import asyncio
+import logging
+from urllib.parse import urlparse
+
+from aiogram import Bot, Dispatcher, Router
+from aiogram.filters import CommandStart
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
+from app.core.config import Settings
+from app.core.persistence import create_container
+from app.core.services import Services
+
+logger = logging.getLogger(__name__)
+
+
+async def main():
+    settings = Settings()
+    token = settings.telegram_bot_token.get_secret_value()
+    if not token:
+        logger.info("Бот отключён: TELEGRAM_BOT_TOKEN не задан")
+        return
+    url = urlparse(settings.webapp_url)
+    if url.scheme != "https" or not url.netloc:
+        raise ValueError("Для Telegram Mini App требуется HTTPS в WEBAPP_URL")
+    container = create_container(settings.database_url)
+    services = Services(container)
+    router = Router()
+
+    @router.message(CommandStart())
+    async def start(message: Message):
+        if message.chat.type != "private" or message.from_user is None:
+            return
+        user = message.from_user
+        await services.users.telegram(user.id, user.full_name)
+        keyboard = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(
+            text="Открыть тренажёр", web_app=WebAppInfo(url=settings.webapp_url)
+        )]])
+        await message.answer("Привет! Изучайте английский в удобном темпе.", reply_markup=keyboard)
+
+    dispatcher = Dispatcher()
+    dispatcher.include_router(router)
+    try:
+        async with Bot(token) as bot:
+            await dispatcher.start_polling(bot)
+    finally:
+        await container.close()
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    asyncio.run(main())

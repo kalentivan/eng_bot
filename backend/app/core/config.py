@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -19,7 +20,7 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_security(self):
         if self.dev_auth and self.app_env != "development":
-            raise ValueError("DEV_AUTH requires APP_ENV=development")
+            raise ValueError("DEV_AUTH требует APP_ENV=development")
         if len(self.session_secret.get_secret_value()) < 32:
-            raise ValueError("SESSION_SECRET must contain at least 32 characters")
+            raise ValueError("SESSION_SECRET должен содержать не менее 32 символов")
         return self
