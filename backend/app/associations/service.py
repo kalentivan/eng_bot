@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from app.associations.models import Association
 from app.associations.repository import AssociationFilter
+from app.core.logging import logged_operation, logger
 
 
 class AssociationService:
@@ -14,9 +15,10 @@ class AssociationService:
         await self.vocabulary.get(word_id)
         return await self.repo.get_item(AssociationFilter(user_id=user_id, word_id=word_id))
 
+    @logged_operation()
     async def save(self, user_id, word_id, text):
         await self.vocabulary.get(word_id)
-        return await self.repo.save(
+        result = await self.repo.save(
             Association(
                 id=uuid4(),
                 user_id=user_id,
@@ -25,3 +27,5 @@ class AssociationService:
                 updated_at=datetime.now(UTC),
             )
         )
+        logger.bind(user_id=user_id, word_id=word_id).info("Ассоциация сохранена")
+        return result

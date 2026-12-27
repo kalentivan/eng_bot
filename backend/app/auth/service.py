@@ -6,6 +6,7 @@ from app.auth.schemas import Session, UserView
 from app.auth.security import InvalidAuth, issue_token, validate_init_data, verify_token
 from app.core.config import Settings
 from app.core.errors import NotFound
+from app.core.logging import logger
 from app.users.models import User
 from app.users.service import UserService
 
@@ -16,6 +17,7 @@ class AuthService:
         self.settings = settings
 
     def _session(self, user: User) -> Session:
+        logger.bind(user_id=user.id).info("Сессия пользователя выдана")
         return Session(
             access_token=issue_token(
                 user.id, self.settings.session_secret.get_secret_value(), self.settings.session_ttl

@@ -9,10 +9,13 @@ from pydantic import TypeAdapter
 
 from app.core.config import Settings
 from app.core.content_schema import CourseSeed, WordSeed
+from app.core.logging import configure_logging, logger
 from app.core.model_registry import TABLES  # noqa: F401
 from app.core.persistence import create_container, insert_for
 from app.courses.models import CourseTable
 from app.exercises.models import ExerciseTable
+from app.integrations.s3 import S3
+from app.integrations.s3.curriculum import publish_curriculum
 from app.lessons.models import LessonTable
 from app.vocabulary.models import WordTable
 
@@ -81,10 +84,19 @@ async def seed(container, path: Path):
 
 async def main():
     settings = Settings()
+    configure_logging(
+        "migrate",
+        level=settings.log_level,
+        log_format=settings.log_format,
+        health_log_mode=settings.health_log_mode,
+    )
     container = create_container(settings.database_url)
     try:
         lessons, words = await seed(container, settings.content_dir)
-        print(f"Импорт завершён: {lessons} уроков, {words} слов")
+        logger.bind(lesson_count=lessons, word_count=words).info("Импорт курса завершён")
+        if settings.s3_enabled:
+            async with S3(settings) as storage:
+                await publish_curriculum(storage, settings.content_dir)
     finally:
         await container.close()
 

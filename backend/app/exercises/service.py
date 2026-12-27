@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from app.core.errors import Conflict, NotFound
+from app.core.logging import logged_operation, logger
 from app.core.persistence import IdFilter
 from app.exercises.models import Attempt
 from app.exercises.repository import ExerciseFilter
@@ -40,6 +41,7 @@ class ExerciseService:
         ]
         return sorted(items, key=lambda i: (i.lesson_id, i.position))
 
+    @logged_operation()
     async def answer(self, user_id, exercise_id, request):
         exercise = await self.exercises.get_item(IdFilter(id=exercise_id))
         if exercise is None or not (await self.lessons.get(exercise.lesson_id)).published:
@@ -66,4 +68,11 @@ class ExerciseService:
             request.session_id,
         ):
             raise Conflict("Этот идентификатор запроса уже использован для другого ответа")
+        logger.bind(
+            user_id=user_id,
+            exercise_id=exercise_id,
+            request_id=request.request_id,
+            correct=result.correct,
+            attempt_id=result.id,
+        ).info("Ответ обработан")
         return result
