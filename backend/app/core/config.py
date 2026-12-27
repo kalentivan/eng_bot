@@ -15,6 +15,14 @@ class Settings(BaseSettings):
     telegram_auth_max_age: int = Field(default=300, ge=30, le=3600)
     session_ttl: int = Field(default=3600, ge=60, le=86400)
     webapp_url: str = ""
+    billing_enabled: bool = False
+    billing_test_mode: bool = False
+    billing_web_origin: str = ""
+    telegram_login_client_id: str = ""
+    telegram_login_client_secret: SecretStr = SecretStr("")
+    robokassa_merchant_login: str = ""
+    robokassa_password1: SecretStr = SecretStr("")
+    robokassa_password2: SecretStr = SecretStr("")
     content_dir: Path = Path(__file__).resolve().parents[3] / "content"
     cors_origins: list[str] = []
     ai_provider: str = "disabled"
@@ -43,6 +51,45 @@ class Settings(BaseSettings):
             raise ValueError("DEV_AUTH требует APP_ENV=development")
         if len(self.session_secret.get_secret_value()) < 32:
             raise ValueError("SESSION_SECRET должен содержать не менее 32 символов")
+        if self.billing_test_mode and self.app_env != "development":
+            raise ValueError("Тестовая оплата доступна только в development")
+        if self.billing_web_origin:
+            origin = urlparse(self.billing_web_origin)
+            if (
+                origin.scheme != "https"
+                or not origin.hostname
+                or origin.username
+                or origin.password
+                or origin.path
+                or origin.query
+                or origin.fragment
+            ):
+                raise ValueError("BILLING_WEB_ORIGIN должен быть HTTPS origin без пути")
+            mini = urlparse(self.webapp_url)
+            if mini.netloc and origin.netloc == mini.netloc:
+                raise ValueError(
+                    "Для рублёвого сайта требуется отдельный origin от Telegram Mini App"
+                )
+        merchant_fields = (
+            self.robokassa_merchant_login,
+            self.robokassa_password1.get_secret_value(),
+            self.robokassa_password2.get_secret_value(),
+        )
+        if any(merchant_fields) and not all(merchant_fields):
+            raise ValueError("Настройте логин и оба пароля Robokassa")
+        if (
+            self.billing_enabled
+            and not self.dev_auth
+            and not (
+                self.billing_web_origin
+                and self.telegram_login_client_id.isdigit()
+                and self.telegram_login_client_secret.get_secret_value()
+                and all(merchant_fields)
+            )
+        ):
+            raise ValueError(
+                "Для включения подписок настройте внешний сайт, Telegram Login и Robokassa"
+            )
         if self.ai_provider not in {"disabled", "demo", "litellm"}:
             raise ValueError("AI_PROVIDER: disabled, demo или litellm")
         if self.ai_provider == "litellm" and not (

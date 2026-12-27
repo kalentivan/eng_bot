@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import time
+from typing import Literal
 from urllib.parse import parse_qsl
 from uuid import UUID
 
@@ -44,16 +45,26 @@ def validate_init_data(
         raise InvalidAuth("Неверная или устаревшая авторизация Telegram") from exc
 
 
-def issue_token(user_id: UUID, secret: str, ttl: int) -> str:
+AuthChannel = Literal["telegram", "web", "dev"]
+
+
+def issue_token(user_id: UUID, secret: str, ttl: int, channel: AuthChannel = "telegram") -> str:
     now = int(time.time())
     return jwt.encode(
-        {"sub": str(user_id), "iat": now, "exp": now + ttl, "iss": "eng-trainer", "aud": "eng-api"},
+        {
+            "sub": str(user_id),
+            "channel": channel,
+            "iat": now,
+            "exp": now + ttl,
+            "iss": "eng-trainer",
+            "aud": "eng-api",
+        },
         secret,
         algorithm="HS256",
     )
 
 
-def verify_token(token: str, secret: str) -> UUID:
+def verify_session(token: str, secret: str) -> tuple[UUID, AuthChannel]:
     try:
         claims = jwt.decode(
             token,
@@ -63,6 +74,13 @@ def verify_token(token: str, secret: str) -> UUID:
             audience="eng-api",
             options={"require": ["sub", "iat", "exp", "iss", "aud"]},
         )
-        return UUID(claims["sub"])
+        channel = claims.get("channel", "telegram")
+        if channel not in {"telegram", "web", "dev"}:
+            raise ValueError("Unknown channel")
+        return UUID(claims["sub"]), channel
     except (jwt.PyJWTError, ValueError, TypeError) as exc:
         raise InvalidAuth("Сессия истекла или недействительна") from exc
+
+
+def verify_token(token: str, secret: str) -> UUID:
+    return verify_session(token, secret)[0]

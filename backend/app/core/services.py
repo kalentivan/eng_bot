@@ -1,5 +1,7 @@
 from backend.app.associations.repository import AssociationRepository
 from backend.app.associations.service import AssociationService
+from backend.app.billing.repository import PaymentRepository
+from backend.app.billing.service import BillingService
 from backend.app.core import model_registry  # noqa: F401
 from backend.app.courses.repository import CourseRepository
 from backend.app.courses.service import CourseService
@@ -34,9 +36,12 @@ class Services:
         mnemonic_provider=None,
         daily_limit=20,
         minute_limit=6,
+        billing_enabled=False,
+        billing_test_mode=False,
     ):
         repo = container.get_repository
         self.users = UserService(repo(UserRepository))
+        self.billing = BillingService(repo(PaymentRepository), billing_enabled, billing_test_mode)
         self.courses = CourseService(repo(CourseRepository))
         self.lessons = LessonService(repo(LessonRepository))
         self.vocabulary = VocabularyService(

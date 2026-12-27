@@ -3,13 +3,15 @@ import { client, setToken, unwrap, type Schema } from '../api/client'
 import { telegramInitData } from '../platform/telegram'
 
 export const useAuth = defineStore('auth', {
-  state: () => ({ user: null as Schema['UserView'] | null, busy: true, error: '', dev: false }),
+  state: () => ({ user: null as Schema['UserView'] | null, busy: true, error: '', dev: false, webLogin: false }),
   actions: {
     async restore() {
       this.busy = true
       this.error = ''
       try {
-        this.dev = Boolean(unwrap(await client.GET('/api/v1/config')).dev_auth)
+        const config = unwrap(await client.GET('/api/v1/config'))
+        this.dev = Boolean(config.dev_auth)
+        this.webLogin = Boolean(config.web_login_enabled)
         const old = sessionStorage.getItem('access_token')
         if (old) {
           setToken(old)
@@ -18,6 +20,10 @@ export const useAuth = defineStore('auth', {
         }
         const init = telegramInitData()
         if (init) this.save(unwrap(await client.POST('/api/v1/auth/telegram', {body: {init_data: init}})))
+        else if (this.webLogin) {
+          const result = await client.POST('/api/v1/auth/web/session')
+          if (result.response.status !== 404) this.save(unwrap(result))
+        }
       } catch (e) { this.error = String(e) }
       finally { this.busy = false }
     },

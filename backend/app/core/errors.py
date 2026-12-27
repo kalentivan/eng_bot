@@ -12,3 +12,7 @@ class RateLimit(Exception):
 
 class ProviderUnavailable(Exception):
     pass
+
+
+class SubscriptionRequired(Exception):
+    pass

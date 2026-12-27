@@ -32,5 +32,5 @@ async def dev_login(body: DevLogin, service: AuthDep):
 
 
 @router.get("/me", response_model=UserView, summary="Профиль пользователя", responses=AUTH_RESPONSE)
-async def me(user: CurrentUser):
-    return UserView(id=user.id, name=user.name)
+async def me(request: Request, user: CurrentUser):
+    return UserView(id=user.id, name=user.name, channel=request.state.auth_channel)

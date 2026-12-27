@@ -2,6 +2,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from backend.app.auth.security import AuthChannel
+
 
 class TelegramLogin(BaseModel):
     init_data: str = Field(min_length=1, max_length=16384)
@@ -14,6 +16,7 @@ class DevLogin(BaseModel):
 class UserView(BaseModel):
     id: UUID
     name: str
+    channel: AuthChannel = "telegram"
 
 
 class Session(BaseModel):

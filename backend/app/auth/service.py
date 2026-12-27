@@ -3,7 +3,13 @@
 from uuid import UUID
 
 from backend.app.auth.schemas import Session, UserView
-from backend.app.auth.security import InvalidAuth, issue_token, validate_init_data, verify_token
+from backend.app.auth.security import (
+    AuthChannel,
+    InvalidAuth,
+    issue_token,
+    validate_init_data,
+    verify_token,
+)
 from backend.app.core.config import Settings
 from backend.app.core.errors import NotFound
 from backend.app.core.logging import logger
@@ -16,13 +22,16 @@ class AuthService:
         self.users = users
         self.settings = settings
 
-    def _session(self, user: User) -> Session:
+    def _session(self, user: User, channel: AuthChannel = "telegram") -> Session:
         logger.bind(user_id=user.id).info("Сессия пользователя выдана")
         return Session(
             access_token=issue_token(
-                user.id, self.settings.session_secret.get_secret_value(), self.settings.session_ttl
+                user.id,
+                self.settings.session_secret.get_secret_value(),
+                self.settings.session_ttl,
+                channel,
             ),
-            user=UserView(id=user.id, name=user.name),
+            user=UserView(id=user.id, name=user.name, channel=channel),
             expires_in=self.settings.session_ttl,
         )
 
@@ -40,7 +49,10 @@ class AuthService:
     async def development(self, device_id: UUID) -> Session:
         if not self.settings.dev_auth:
             raise NotFound("Не найдено")
-        return self._session(await self.users.development(device_id))
+        return self._session(await self.users.development(device_id), "dev")
+
+    async def web(self, telegram_id: int, name: str) -> Session:
+        return self._session(await self.users.telegram(telegram_id, name), "web")
 
     async def authenticate(self, token: str) -> User:
         user_id = verify_token(token, self.settings.session_secret.get_secret_value())

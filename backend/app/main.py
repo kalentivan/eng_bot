@@ -1,6 +1,6 @@
 from contextlib import AsyncExitStack, asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -8,10 +8,20 @@ from sqlalchemy import text
 
 from backend.app.associations import router as associations
 from backend.app.auth import router as auth
+from backend.app.auth import web_login
 from backend.app.auth.security import InvalidAuth
+from backend.app.billing import router as billing
 from backend.app.core import model_registry  # noqa: F401
 from backend.app.core.config import Settings
-from backend.app.core.errors import Conflict, NotFound, ProviderUnavailable, RateLimit
+from backend.app.core.dependencies import require_access
+from backend.app.core.errors import (
+    Conflict,
+    NotFound,
+    ProviderUnavailable,
+    RateLimit,
+    SubscriptionRequired,
+)
+from backend.app.core.http_schemas import ErrorResponse
 from backend.app.core.logging import configure_logging, logger
 from backend.app.core.logging.middleware import RequestLoggingMiddleware
 from backend.app.core.persistence import create_container
@@ -39,6 +49,7 @@ class PublicConfig(BaseModel):
     voice_enabled: bool
     tts_enabled: bool
     written_limit_seconds: int
+    web_login_enabled: bool
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -75,6 +86,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 provider,
                 settings.ai_daily_limit,
                 settings.ai_minute_limit,
+                settings.billing_enabled,
+                settings.billing_test_mode,
             )
             app.state.stt = (
                 LocalSTTProvider(settings.stt_model_path) if settings.stt_enabled else None
@@ -124,7 +137,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"status": "ok"}
 
     @app.get("/api/v1/config", response_model=PublicConfig, summary="Доступные возможности")
-    async def config():
+    async def config(request: Request):
         return {
             "dev_auth": settings.dev_auth,
             "ai_enabled": settings.ai_provider != "disabled",
@@ -133,6 +146,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "voice_enabled": False,
             "tts_enabled": settings.tts_enabled,
             "written_limit_seconds": settings.written_limit_seconds,
+            "web_login_enabled": bool(
+                settings.billing_web_origin
+                and settings.telegram_login_client_id
+                and request.headers.get("host")
+                == settings.billing_web_origin.removeprefix("https://")
+            ),
         }
 
     @app.exception_handler(InvalidAuth)
@@ -155,17 +174,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def provider_unavailable(request: Request, exc: ProviderUnavailable):
         return JSONResponse(status_code=503, content={"detail": str(exc)})
 
-    app.include_router(associations.image_router, prefix="/api/v1")
-    for module in (
-        auth,
-        courses,
-        lessons,
-        vocabulary,
-        associations,
-        exercises,
-        training,
-        progress,
-        speech,
-    ):
+    @app.exception_handler(SubscriptionRequired)
+    async def subscription_required(request: Request, exc: SubscriptionRequired):
+        return JSONResponse(status_code=402, content={"detail": str(exc)})
+
+    access = [Depends(require_access)]
+    paywall = {402: {"model": ErrorResponse, "description": "Срок доступа истёк"}}
+    app.include_router(
+        associations.image_router, prefix="/api/v1", dependencies=access, responses=paywall
+    )
+    for module in (auth, web_login, billing, progress):
         app.include_router(module.router, prefix="/api/v1")
+    for module in (courses, lessons, vocabulary, associations, exercises, training, speech):
+        app.include_router(module.router, prefix="/api/v1", dependencies=access, responses=paywall)
     return app

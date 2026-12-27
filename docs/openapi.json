@@ -91,6 +91,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -242,6 +252,304 @@
         ]
       }
     },
+    "/api/v1/auth/web/start": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Начало входа на отдельном веб-сайте",
+        "operationId": "start_api_v1_auth_web_start_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/web/callback": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Серверный callback Telegram OIDC",
+        "operationId": "callback_api_v1_auth_web_callback_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/web/session": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Получить веб-сессию после входа",
+        "operationId": "web_session_api_v1_auth_web_session_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/status": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Доступ и срок подписки",
+        "operationId": "status_api_v1_billing_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingStatus"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/billing/plans": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Тарифы отдельного сайта",
+        "operationId": "plans_api_v1_billing_plans_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Plan"
+                  },
+                  "type": "array",
+                  "title": "Response Plans Api V1 Billing Plans Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/billing/orders": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Создание счёта на отдельном сайте",
+        "operationId": "create_order_api_v1_billing_orders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/billing/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Состояние своего счёта",
+        "operationId": "get_order_api_v1_billing_orders__order_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/billing/robokassa/result": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "Подтверждение платежа Robokassa",
+        "operationId": "result_url_api_v1_billing_robokassa_result_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/progress": {
+      "get": {
+        "tags": [
+          "progress"
+        ],
+        "summary": "Личный прогресс",
+        "operationId": "progress_api_v1_progress_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/courses": {
       "get": {
         "tags": [
@@ -260,6 +568,16 @@
                   },
                   "type": "array",
                   "title": "Response Courses Api V1 Courses Get"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -328,6 +646,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -392,6 +720,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -468,6 +806,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -536,6 +884,16 @@
                     "$ref": "#/components/schemas/Word"
                   },
                   "title": "Response Words Api V1 Lessons  Lesson Id  Words Get"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -621,6 +979,16 @@
                     "$ref": "#/components/schemas/Word"
                   },
                   "title": "Response Words Api V1 Words Get"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -721,6 +1089,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -789,6 +1167,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -853,6 +1241,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Word"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -933,6 +1331,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -1009,6 +1417,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -1077,6 +1495,16 @@
                     "$ref": "#/components/schemas/GenerationView"
                   },
                   "title": "Response Suggestions Api V1 Words  Word Id  Association Suggestions Get"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1153,6 +1581,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GenerationView"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1235,6 +1673,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -1309,6 +1757,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TicketView"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1401,6 +1859,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -1479,6 +1947,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -1535,6 +2013,16 @@
                   },
                   "type": "array",
                   "title": "Response Phrases Api V1 Training Phrases Get"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1609,6 +2097,16 @@
                     "$ref": "#/components/schemas/AudioPhrase"
                   },
                   "title": "Response Audio Api V1 Training Audio Get"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1691,6 +2189,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Нужна действительная сессия",
             "content": {
@@ -1722,42 +2230,6 @@
             }
           }
         }
-      }
-    },
-    "/api/v1/progress": {
-      "get": {
-        "tags": [
-          "progress"
-        ],
-        "summary": "Личный прогресс",
-        "operationId": "progress_api_v1_progress_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Progress"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Нужна действительная сессия",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
       }
     },
     "/api/v1/speech/words/{word_id}": {
@@ -1792,6 +2264,16 @@
                 "schema": {
                   "type": "string",
                   "format": "binary"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -1859,6 +2341,16 @@
               }
             }
           },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1903,6 +2395,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TranscriptView"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Срок доступа истёк",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -2194,6 +2696,64 @@
           "russian"
         ],
         "title": "AudioPhrase"
+      },
+      "BillingStatus": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "disabled",
+              "trial",
+              "paid",
+              "expired"
+            ],
+            "title": "State"
+          },
+          "trial_ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trial Ends At"
+          },
+          "access_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Until"
+          },
+          "can_purchase": {
+            "type": "boolean",
+            "title": "Can Purchase",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled",
+          "allowed",
+          "state"
+        ],
+        "title": "BillingStatus"
       },
       "Course": {
         "properties": {
@@ -2522,6 +3082,93 @@
         ],
         "title": "ListenInput"
       },
+      "OrderInput": {
+        "properties": {
+          "plan_code": {
+            "type": "string",
+            "enum": [
+              "month",
+              "two_months",
+              "year"
+            ],
+            "title": "Plan Code"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "plan_code",
+          "request_id"
+        ],
+        "title": "OrderInput"
+      },
+      "OrderView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "plan_code": {
+            "type": "string",
+            "title": "Plan Code"
+          },
+          "amount_kopecks": {
+            "type": "integer",
+            "title": "Amount Kopecks"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "paid",
+              "refunded"
+            ],
+            "title": "Status"
+          },
+          "checkout_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout Url"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "plan_code",
+          "amount_kopecks",
+          "status",
+          "created_at"
+        ],
+        "title": "OrderView"
+      },
       "PersonalWord": {
         "properties": {
           "id": {
@@ -2628,6 +3275,45 @@
         ],
         "title": "PersonalWordView"
       },
+      "Plan": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "month",
+              "two_months",
+              "year"
+            ],
+            "title": "Code"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "months": {
+            "type": "integer",
+            "title": "Months"
+          },
+          "amount_kopecks": {
+            "type": "integer",
+            "title": "Amount Kopecks"
+          },
+          "currency": {
+            "type": "string",
+            "const": "RUB",
+            "title": "Currency",
+            "default": "RUB"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "title",
+          "months",
+          "amount_kopecks"
+        ],
+        "title": "Plan"
+      },
       "Progress": {
         "properties": {
           "attempts": {
@@ -2713,6 +3399,10 @@
           "written_limit_seconds": {
             "type": "integer",
             "title": "Written Limit Seconds"
+          },
+          "web_login_enabled": {
+            "type": "boolean",
+            "title": "Web Login Enabled"
           }
         },
         "type": "object",
@@ -2723,7 +3413,8 @@
           "stt_enabled",
           "voice_enabled",
           "tts_enabled",
-          "written_limit_seconds"
+          "written_limit_seconds",
+          "web_login_enabled"
         ],
         "title": "PublicConfig"
       },
@@ -3029,6 +3720,16 @@
           "name": {
             "type": "string",
             "title": "Name"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "telegram",
+              "web",
+              "dev"
+            ],
+            "title": "Channel",
+            "default": "telegram"
           }
         },
         "type": "object",

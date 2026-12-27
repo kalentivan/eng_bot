@@ -70,3 +70,17 @@ HTTP 401 — недействительная/отсутствующая сес�
   с chat/completions и audio/transcriptions; нужны настройки владельца.
 - Активный голосовой тренажёр с оценкой распознавания, фоновый звук и
   глобальная голосовая навигация — последующий этап.
+
+## Подписки
+
+- GET /billing/status — авторизованный статус: enabled, allowed, state, trial_ends_at,
+  access_until, can_purchase. При отсутствии доступа учебные API возвращают 402.
+- GET /billing/plans — три тарифа, только веб-сессия отдельного сайта (или тестовый dev).
+- POST /billing/orders — {plan_code, request_id}; серверная сумма, UUID и checkout_url.
+  Повтор того же request_id не создаёт новый счёт; другой тариф с этим ключом — 409.
+- GET /billing/orders/{order_id} — состояние счёта только владельца.
+- POST /billing/robokassa/result — публичный form-urlencoded callback, подпись SHA-256,
+  проверка суммы/режима, ответ OK с номером счёта. Повтор идемпотентен.
+- GET /auth/web/start и /auth/web/callback — отдельный сайт, Telegram OIDC,
+  state/nonce/PKCE, подписанный ID token; POST /auth/web/session — обмен короткой
+  HttpOnly cookie на обычную сессию приложения.

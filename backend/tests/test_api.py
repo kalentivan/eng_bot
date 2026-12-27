@@ -326,3 +326,155 @@ def test_mnemonic_flow(database):
             ).status_code
             == 200
         )
+
+
+def test_subscription_and_signed_payment(database):
+    """Серверный дедлайн, точные суммы, подпись, идемпотентность и продление."""
+    import hashlib
+    from datetime import UTC, datetime, timedelta
+    from uuid import UUID
+
+    from sqlalchemy import update
+
+    from backend.app.auth.security import issue_token
+    from backend.app.billing.service import add_months
+    from backend.app.users.models import UserTable
+
+    secret = "test" * 12
+    settings = Settings(
+        app_env="development",
+        dev_auth=True,
+        database_url=database,
+        session_secret=secret,
+        billing_enabled=True,
+        billing_test_mode=True,
+        robokassa_merchant_login="test-shop",
+        robokassa_password1="test-password-1",
+        robokassa_password2="test-password-2",
+    )
+    with TestClient(create_app(settings)) as client:
+        headers, other = login(client), login(client)
+        user_id = UUID(client.get("/api/v1/auth/me", headers=headers).json()["id"])
+        status = "/api/v1/billing/status"
+        trial = client.get(status, headers=headers).json()
+        assert trial["allowed"] and trial["state"] == "trial"
+        assert client.get(status, headers=headers).json()["trial_ends_at"] == trial["trial_ends_at"]
+        assert client.get("/api/v1/lessons", headers=headers).status_code == 200
+        plans = client.get("/api/v1/billing/plans", headers=headers).json()
+        assert [(p["months"], p["amount_kopecks"]) for p in plans] == [
+            (1, 39000),
+            (2, 68000),
+            (12, 390000),
+        ]
+
+        mini = {"Authorization": f"Bearer {issue_token(user_id, secret, 3600, 'telegram')}"}
+        assert client.get("/api/v1/billing/plans", headers=mini).status_code == 403
+        assert not client.get(status, headers=mini).json()["can_purchase"]
+        order_path = "/api/v1/billing/orders"
+        assert (
+            client.post(
+                order_path, headers=mini, json={"request_id": str(uuid4()), "plan_code": "month"}
+            ).status_code
+            == 403
+        )
+
+        # Сдвиг существующего пробного периода без изменения реальных часов.
+        async def expire():
+            container = create_container(database)
+            try:
+                async with container.transaction() as session:
+                    await session.exec(
+                        update(UserTable)
+                        .where(UserTable.id == user_id)
+                        .values(trial_started_at=datetime.now(UTC) - timedelta(days=8))
+                    )
+            finally:
+                await container.close()
+
+        asyncio.run(expire())
+        assert client.get(status, headers=headers).json()["state"] == "expired"
+        assert client.get("/api/v1/lessons", headers=headers).status_code == 402
+        assert client.get("/api/v1/progress", headers=headers).status_code == 200
+
+        from urllib.parse import parse_qs, urlparse
+
+        body = {"request_id": str(uuid4()), "plan_code": "month"}
+        order = client.post(order_path, headers=headers, json=body)
+        assert order.status_code == 200, order.text
+        order = order.json()
+        assert client.post(order_path, headers=headers, json=body).json()["id"] == order["id"]
+        assert (
+            client.post(order_path, headers=headers, json={**body, "plan_code": "year"}).status_code
+            == 409
+        )
+        assert client.get(order_path + "/" + order["id"], headers=other).status_code == 404
+        fields = parse_qs(urlparse(order["checkout_url"]).query)
+        invoice = fields["InvId"][0]
+        assert fields["OutSum"] == ["390.00"] and fields["IsTest"] == ["1"]
+        assert fields["SignatureValue"] == [
+            hashlib.sha256(f"test-shop:390.00:{invoice}:test-password-1".encode()).hexdigest()
+        ]
+
+        result = "/api/v1/billing/robokassa/result"
+
+        def notice(amount, password="test-password-2"):
+            return {
+                "OutSum": amount,
+                "InvId": invoice,
+                "SignatureValue": hashlib.sha256(
+                    f"{amount}:{invoice}:{password}".encode()
+                ).hexdigest(),
+            }
+
+        assert client.post(result, data=notice("390.00", "wrong")).status_code == 400
+        assert client.post(result, data=notice("1.00")).status_code == 409
+        assert client.get(status, headers=headers).json()["state"] == "expired"
+        paid = client.post(result, data=notice("390.00"))
+        assert paid.status_code == 200 and paid.text == f"OK{invoice}"
+        first = client.get(status, headers=headers).json()
+        assert first["state"] == "paid" and first["allowed"]
+        assert client.post(result, data=notice("390.00")).status_code == 200
+        assert client.get(status, headers=headers).json()["access_until"] == first["access_until"]
+        assert client.get("/api/v1/lessons", headers=headers).status_code == 200
+
+        second = client.post(
+            order_path,
+            headers=headers,
+            json={"request_id": str(uuid4()), "plan_code": "two_months"},
+        ).json()
+        invoice = parse_qs(urlparse(second["checkout_url"]).query)["InvId"][0]
+        assert client.post(result, data=notice("680.00")).status_code == 200
+        until = client.get(status, headers=headers).json()["access_until"]
+        assert datetime.fromisoformat(until) == add_months(
+            datetime.fromisoformat(first["access_until"]), 2
+        )
+
+
+def test_oidc_signature_and_nonce():
+    import time
+
+    import jwt
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    from backend.app.auth.security import InvalidAuth
+    from backend.app.auth.web_login import ISSUER, validate_identity
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    data = jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key(), as_dict=True)
+    data["kid"] = "test"
+    claims = {
+        "sub": "not-telegram-id",
+        "id": 423456,
+        "name": "Ученик",
+        "iss": ISSUER,
+        "aud": "12345",
+        "exp": int(time.time()) + 60,
+        "iat": int(time.time()),
+        "nonce": "login-nonce",
+    }
+    token = jwt.encode(claims, key, algorithm="RS256", headers={"kid": "test"})
+    assert validate_identity(token, {"keys": [data]}, "12345", "login-nonce").id == 423456
+    with pytest.raises(InvalidAuth):
+        validate_identity(token, {"keys": [data]}, "12345", "wrong-nonce")
+    with pytest.raises(InvalidAuth):
+        validate_identity(token, {"keys": [data]}, "wrong-audience", "login-nonce")
