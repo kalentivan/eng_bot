@@ -1,9 +1,12 @@
 from uuid import UUID
+
 from fastapi import APIRouter
-from app.core.dependencies import ServicesDep, CurrentUser
+
+from app.core.dependencies import CurrentUser, ServicesDep
 from app.exercises.schemas import AnswerRequest, AttemptView
 
 router = APIRouter(prefix="/exercises", tags=["exercises"])
+
 
 @router.post("/{exercise_id}/attempts", response_model=AttemptView)
 async def answer(exercise_id: UUID, body: AnswerRequest, services: ServicesDep, user: CurrentUser):

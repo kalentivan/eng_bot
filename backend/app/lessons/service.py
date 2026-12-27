@@ -8,11 +8,16 @@ class LessonService:
         self.repo = repo
 
     async def list(self, course_id=None):
-        items = [item async for item in self.repo.get_items(LessonFilter(course_id=course_id))]
+        items = [
+            item
+            async for item in self.repo.get_items(
+                LessonFilter(**({"course_id": course_id} if course_id is not None else {}))
+            )
+        ]
         return sorted(items, key=lambda x: (x.course_id, x.position))
 
     async def get(self, lesson_id):
         lesson = await self.repo.get_item(IdFilter(id=lesson_id))
         if lesson is None:
-            raise NotFound("Lesson not found")
+            raise NotFound("Урок не найден")
         return lesson

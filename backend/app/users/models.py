@@ -1,6 +1,8 @@
 from typing import ClassVar
-from sqlalchemy import BigInteger
+
 from metaorm import Field
+from sqlalchemy import BigInteger
+
 from app.core.persistence import DTO, EntityTable
 
 

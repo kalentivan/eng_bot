@@ -1,0 +1,93 @@
+"""Идемпотентный импорт курса; не меняет попытки и личные данные."""
+
+import asyncio
+import json
+from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
+
+from pydantic import TypeAdapter
+
+from app.core.config import Settings
+from app.core.content_schema import CourseSeed, WordSeed
+from app.core.model_registry import TABLES  # noqa: F401
+from app.core.persistence import create_container, insert_for
+from app.courses.models import CourseTable
+from app.exercises.models import ExerciseTable
+from app.lessons.models import LessonTable
+from app.vocabulary.models import WordTable
+
+
+def stable_id(key):
+    return uuid5(NAMESPACE_URL, f"eng-trainer/v1/{key}")
+
+
+def load_content(path: Path):
+    course = CourseSeed.model_validate_json((path / "course.json").read_text(encoding="utf-8"))
+    words = TypeAdapter(list[WordSeed]).validate_python(
+        json.loads((path / "words.json").read_text(encoding="utf-8"))
+    )
+    if len({word.english.casefold() for word in words}) != len(words):
+        raise ValueError("Слова должны быть уникальны")
+    return course, words
+
+
+async def upsert(session, table, values):
+    stmt = insert_for(session, table).values(values)
+    updates = {key: value for key, value in values.items() if key != "id"}
+    await session.exec(stmt.on_conflict_do_update(index_elements=[table.id], set_=updates))
+
+
+async def seed(container, path: Path):
+    course, words = load_content(path)
+    course_id = stable_id(course.slug)
+    async with container.transaction() as session:
+        await upsert(
+            session, CourseTable, {"id": course_id, "slug": course.slug, "title": course.title}
+        )
+        for lesson in course.lessons:
+            lesson_id = stable_id(f"{course.slug}/{lesson.key}")
+            await upsert(
+                session,
+                LessonTable,
+                {
+                    "id": lesson_id,
+                    "course_id": course_id,
+                    "position": lesson.position,
+                    "title": lesson.title,
+                    "summary": lesson.summary,
+                    "published": lesson.published,
+                    "blocks": [b.model_dump() for b in lesson.blocks],
+                },
+            )
+            for position, exercise in enumerate(lesson.exercises, 1):
+                await upsert(
+                    session,
+                    ExerciseTable,
+                    {
+                        "id": stable_id(f"{course.slug}/{lesson.key}/{exercise.key}"),
+                        "lesson_id": lesson_id,
+                        "position": position,
+                        **exercise.model_dump(exclude={"key"}),
+                    },
+                )
+        for word in words:
+            await upsert(
+                session,
+                WordTable,
+                {"id": stable_id(f"word/{word.english.casefold()}"), **word.model_dump()},
+            )
+    return len(course.lessons), len(words)
+
+
+async def main():
+    settings = Settings()
+    container = create_container(settings.database_url)
+    try:
+        lessons, words = await seed(container, settings.content_dir)
+        print(f"Импорт завершён: {lessons} уроков, {words} слов")
+    finally:
+        await container.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

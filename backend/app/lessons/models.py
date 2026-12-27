@@ -1,7 +1,10 @@
 from typing import ClassVar
 from uuid import UUID
-from sqlalchemy import JSON, UniqueConstraint
+
 from metaorm import Field
+from sqlalchemy import JSON, UniqueConstraint
+
+from app.core.content_schema import Block
 from app.core.persistence import DTO, EntityTable
 
 
@@ -11,7 +14,7 @@ class Lesson(DTO):
     title: str
     summary: str
     published: bool = False
-    blocks: list[dict] = []
+    blocks: list[Block] = []
 
 
 class LessonTable(EntityTable[Lesson], table=True):

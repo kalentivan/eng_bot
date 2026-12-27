@@ -19,9 +19,11 @@ class TelegramIdentity(BaseModel):
     last_name: str = Field(default="", max_length=128)
 
 
-def validate_init_data(raw: str, token: str, max_age: int, now: int | None = None) -> TelegramIdentity:
+def validate_init_data(
+    raw: str, token: str, max_age: int, now: int | None = None
+) -> TelegramIdentity:
     if not token or len(raw) > 16384:
-        raise InvalidAuth("Telegram authentication unavailable")
+        raise InvalidAuth("Авторизация Telegram недоступна")
     try:
         pairs = parse_qsl(raw, strict_parsing=True, keep_blank_values=True, max_num_fields=40)
         values = dict(pairs)
@@ -39,19 +41,28 @@ def validate_init_data(raw: str, token: str, max_age: int, now: int | None = Non
             raise ValueError("Expired auth data")
         return TelegramIdentity.model_validate(json.loads(values["user"]))
     except (ValueError, KeyError, TypeError, ValidationError) as exc:
-        raise InvalidAuth("Invalid or expired Telegram authentication") from exc
+        raise InvalidAuth("Неверная или устаревшая авторизация Telegram") from exc
 
 
 def issue_token(user_id: UUID, secret: str, ttl: int) -> str:
     now = int(time.time())
-    return jwt.encode({"sub": str(user_id), "iat": now, "exp": now + ttl,
-                       "iss": "eng-trainer", "aud": "eng-api"}, secret, algorithm="HS256")
+    return jwt.encode(
+        {"sub": str(user_id), "iat": now, "exp": now + ttl, "iss": "eng-trainer", "aud": "eng-api"},
+        secret,
+        algorithm="HS256",
+    )
 
 
 def verify_token(token: str, secret: str) -> UUID:
     try:
-        claims = jwt.decode(token, secret, algorithms=["HS256"], issuer="eng-trainer",
-                            audience="eng-api", options={"require": ["sub", "iat", "exp", "iss", "aud"]})
+        claims = jwt.decode(
+            token,
+            secret,
+            algorithms=["HS256"],
+            issuer="eng-trainer",
+            audience="eng-api",
+            options={"require": ["sub", "iat", "exp", "iss", "aud"]},
+        )
         return UUID(claims["sub"])
     except (jwt.PyJWTError, ValueError, TypeError) as exc:
-        raise InvalidAuth("Invalid or expired session") from exc
+        raise InvalidAuth("Сессия истекла или недействительна") from exc

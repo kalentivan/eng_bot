@@ -7,12 +7,12 @@ class VocabularyService:
         self.repo = repo
 
     async def list(self, offset: int, limit: int):
-        # MVP dictionary is bounded; replace with DB pagination when content grows.
+        # Словарь MVP ограничен; при расширении перенести пагинацию в БД.
         items = [item async for item in self.repo.get_items()]
-        return sorted(items, key=lambda x: x.english)[offset:offset + limit]
+        return sorted(items, key=lambda x: x.english)[offset : offset + limit]
 
     async def get(self, word_id):
         item = await self.repo.get_item(IdFilter(id=word_id))
         if item is None:
-            raise NotFound("Word not found")
+            raise NotFound("Слово не найдено")
         return item

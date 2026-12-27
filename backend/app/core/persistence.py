@@ -1,8 +1,8 @@
 from typing import ClassVar
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict
 from metaorm import BaseFilter, BaseTable, Field, RepositoriesContainer, RepositorySettings
+from pydantic import BaseModel, ConfigDict
 
 
 class DTO(BaseModel):
@@ -28,11 +28,13 @@ class IdFilter(BaseFilter):
 
 
 def create_container(dsn: str) -> RepositoriesContainer:
-    return RepositoriesContainer(RepositorySettings(dsn=dsn, database_schema="public", external_pooler=False))
+    return RepositoriesContainer(
+        RepositorySettings(dsn=dsn, database_schema="public", external_pooler=False)
+    )
 
 
 def insert_for(session, table):
-    """Use dialect-native atomic upsert inside the MetaORM transaction."""
+    """Атомарный upsert средствами диалекта в транзакции MetaORM."""
     if session.bind.dialect.name == "sqlite":
         from sqlalchemy.dialects.sqlite import insert
     else:
