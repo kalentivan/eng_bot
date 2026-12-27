@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.14.*"
 
 [[package]]
@@ -225,30 +225,13 @@ wheels = [
 [[package]]
 name = "eng-metaorm"
 version = "0.1.0"
-source = { directory = "../packages/metaorm" }
+source = { git = "https://github.com/kalentivan/metaorm.git?rev=70f3def0a6c6c75c2e6dc468e0540c937fa5e524#70f3def0a6c6c75c2e6dc468e0540c937fa5e524" }
 dependencies = [
     { name = "pydantic" },
     { name = "pydantic-filters" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "sqlmodel" },
     { name = "uuid6" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "pydantic", specifier = ">=2.13,<3" },
-    { name = "pydantic-filters", specifier = "==0.4.0" },
-    { name = "sqlalchemy", extras = ["asyncio"], specifier = "==2.0.52" },
-    { name = "sqlmodel", specifier = "==0.0.53" },
-    { name = "uuid6", specifier = "==2025.0.1" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "aiosqlite", specifier = "==0.22.1" },
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ruff" },
 ]
 
 [[package]]
@@ -281,7 +264,7 @@ requires-dist = [
     { name = "aiogram", specifier = "==3.31.0" },
     { name = "alembic", specifier = "==1.19.1" },
     { name = "asyncpg", specifier = "==0.31.0" },
-    { name = "eng-metaorm", directory = "../packages/metaorm" },
+    { name = "eng-metaorm", git = "https://github.com/kalentivan/metaorm.git?rev=70f3def0a6c6c75c2e6dc468e0540c937fa5e524" },
     { name = "fastapi", specifier = "==0.141.1" },
     { name = "pydantic", specifier = "==2.13.4" },
     { name = "pydantic-settings", specifier = "==2.15.0" },
