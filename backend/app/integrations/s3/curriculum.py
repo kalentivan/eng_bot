@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from app.core.logging import logger
+from backend.app.core.logging import logger
 
 
 async def publish_curriculum(storage, path: Path) -> str:

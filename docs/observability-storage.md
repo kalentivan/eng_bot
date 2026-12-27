@@ -18,7 +18,7 @@
 `message` и дополнительные поля из `bind` доступны в Grafana.
 
 ```python
-from app.core.logging import logger, logged_operation
+from backend.app.core.logging import logger, logged_operation
 
 @logged_operation("example.save")
 async def save(user_id, word_id):

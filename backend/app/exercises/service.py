@@ -2,11 +2,11 @@ import unicodedata
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from app.core.errors import Conflict, NotFound
-from app.core.logging import logged_operation, logger
-from app.core.persistence import IdFilter
-from app.exercises.models import Attempt
-from app.exercises.repository import ExerciseFilter
+from backend.app.core.errors import Conflict, NotFound
+from backend.app.core.logging import logged_operation, logger
+from backend.app.core.persistence import IdFilter
+from backend.app.exercises.models import Attempt
+from backend.app.exercises.repository import ExerciseFilter
 
 
 def normalize(value: str) -> str:

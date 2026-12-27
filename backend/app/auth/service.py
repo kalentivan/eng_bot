@@ -2,13 +2,13 @@
 
 from uuid import UUID
 
-from app.auth.schemas import Session, UserView
-from app.auth.security import InvalidAuth, issue_token, validate_init_data, verify_token
-from app.core.config import Settings
-from app.core.errors import NotFound
-from app.core.logging import logger
-from app.users.models import User
-from app.users.service import UserService
+from backend.app.auth.schemas import Session, UserView
+from backend.app.auth.security import InvalidAuth, issue_token, validate_init_data, verify_token
+from backend.app.core.config import Settings
+from backend.app.core.errors import NotFound
+from backend.app.core.logging import logger
+from backend.app.users.models import User
+from backend.app.users.service import UserService
 
 
 class AuthService:

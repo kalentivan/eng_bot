@@ -7,7 +7,7 @@ from typing import Any
 
 from loguru import logger
 
-from app.core.errors import Conflict, NotFound
+from backend.app.core.errors import Conflict, NotFound
 
 from .context import BUSINESS_FIELDS, context_from_object, log_context
 

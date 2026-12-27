@@ -1,9 +1,9 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from app.associations.models import Association
-from app.associations.repository import AssociationFilter
-from app.core.logging import logged_operation, logger
+from backend.app.associations.models import Association
+from backend.app.associations.repository import AssociationFilter
+from backend.app.core.logging import logged_operation, logger
 
 
 class AssociationService:

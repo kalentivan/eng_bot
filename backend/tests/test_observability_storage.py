@@ -8,10 +8,10 @@ from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
-from app.core.config import Settings
-from app.core.logging import configure_logging, log_context, logger
-from app.integrations.s3 import S3
-from app.integrations.s3.curriculum import publish_curriculum
+from backend.app.core.config import Settings
+from backend.app.core.logging import configure_logging, log_context, logger
+from backend.app.integrations.s3 import S3
+from backend.app.integrations.s3.curriculum import publish_curriculum
 from botocore.exceptions import ClientError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +43,7 @@ async def test_context_isolated():
     async def work(trace):
         with log_context(trace_id=trace):
             await asyncio.sleep(0)
-            from app.core.logging import current_context
+            from backend.app.core.logging import current_context
 
             assert current_context()["trace_id"] == trace
 

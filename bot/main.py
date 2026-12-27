@@ -6,10 +6,10 @@ from urllib.parse import urlparse
 from aiogram import Bot, Dispatcher, Router
 from aiogram.filters import CommandStart
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
-from app.core.config import Settings
-from app.core.logging import configure_logging, logger
-from app.core.persistence import create_container
-from app.core.services import Services
+from backend.app.core.config import Settings
+from backend.app.core.logging import configure_logging, logger
+from backend.app.core.persistence import create_container
+from backend.app.core.services import Services
 
 
 async def main():

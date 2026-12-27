@@ -7,17 +7,17 @@ from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import TypeAdapter
 
-from app.core.config import Settings
-from app.core.content_schema import CourseSeed, WordSeed
-from app.core.logging import configure_logging, logger
-from app.core.model_registry import TABLES  # noqa: F401
-from app.core.persistence import create_container, insert_for
-from app.courses.models import CourseTable
-from app.exercises.models import ExerciseTable
-from app.integrations.s3 import S3
-from app.integrations.s3.curriculum import publish_curriculum
-from app.lessons.models import LessonTable
-from app.vocabulary.models import WordTable
+from backend.app.core.config import Settings
+from backend.app.core.content_schema import CourseSeed, WordSeed
+from backend.app.core.logging import configure_logging, logger
+from backend.app.core.model_registry import TABLES  # noqa: F401
+from backend.app.core.persistence import create_container, insert_for
+from backend.app.courses.models import CourseTable
+from backend.app.exercises.models import ExerciseTable
+from backend.app.integrations.s3 import S3
+from backend.app.integrations.s3.curriculum import publish_curriculum
+from backend.app.lessons.models import LessonTable
+from backend.app.vocabulary.models import WordTable
 
 
 def stable_id(key):

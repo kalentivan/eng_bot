@@ -8,7 +8,7 @@ from aioboto3.session import Session
 from botocore.exceptions import ClientError
 from loguru import logger
 
-from app.core.config import Settings
+from backend.app.core.config import Settings
 
 
 class S3:
