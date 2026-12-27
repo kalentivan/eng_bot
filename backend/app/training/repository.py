@@ -2,8 +2,8 @@ from uuid import UUID
 
 from metaorm import BaseRepository
 
-from app.core.persistence import IdFilter
-from app.training.models import TrainingSession, TrainingSessionTable
+from backend.app.core.persistence import IdFilter
+from backend.app.training.models import TrainingSession, TrainingSessionTable
 
 
 class TrainingSessionFilter(IdFilter):

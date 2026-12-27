@@ -1,4 +1,4 @@
-from app.courses.repository import CourseRepository
+from backend.app.courses.repository import CourseRepository
 
 
 class CourseService:

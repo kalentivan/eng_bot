@@ -2,8 +2,8 @@ from uuid import UUID
 
 from metaorm import BaseRepository
 
-from app.core.persistence import IdFilter, insert_for
-from app.exercises.models import Attempt, AttemptTable, Exercise, ExerciseTable
+from backend.app.core.persistence import IdFilter, insert_for
+from backend.app.exercises.models import Attempt, AttemptTable, Exercise, ExerciseTable
 
 
 class ExerciseFilter(IdFilter):

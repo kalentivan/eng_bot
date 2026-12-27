@@ -1,5 +1,5 @@
-from app.exercises.repository import AttemptFilter
-from app.progress.schemas import LessonProgress, Progress
+from backend.app.exercises.repository import AttemptFilter
+from backend.app.progress.schemas import LessonProgress, Progress
 
 
 class ProgressService:

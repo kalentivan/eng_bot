@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from app.core.dependencies import CurrentUser, ServicesDep
-from app.core.http_schemas import AUTH_RESPONSE
-from app.progress.schemas import Progress
+from backend.app.core.dependencies import CurrentUser, ServicesDep
+from backend.app.core.http_schemas import AUTH_RESPONSE
+from backend.app.progress.schemas import Progress
 
 router = APIRouter(prefix="/progress", tags=["progress"], responses={**AUTH_RESPONSE})
 

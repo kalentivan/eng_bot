@@ -4,8 +4,8 @@ from uuid import UUID
 from metaorm import Field
 from sqlalchemy import JSON, UniqueConstraint
 
-from app.core.content_schema import Block
-from app.core.persistence import DTO, EntityTable
+from backend.app.core.content_schema import Block
+from backend.app.core.persistence import DTO, EntityTable
 
 
 class Lesson(DTO):

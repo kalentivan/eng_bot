@@ -3,9 +3,9 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query
 
-from app.core.dependencies import CurrentUser, ServicesDep
-from app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
-from app.vocabulary.models import Word
+from backend.app.core.dependencies import CurrentUser, ServicesDep
+from backend.app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
+from backend.app.vocabulary.models import Word
 
 router = APIRouter(
     prefix="/words", tags=["vocabulary"], responses={**AUTH_RESPONSE, **NOT_FOUND_RESPONSE}

@@ -4,8 +4,8 @@ from uuid import UUID
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core.dependencies import CurrentUser, ServicesDep
-from app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
+from backend.app.core.dependencies import CurrentUser, ServicesDep
+from backend.app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
 
 router = APIRouter(
     prefix="/words/{word_id}/association",

@@ -1,10 +1,10 @@
-from app.associations.models import AssociationTable
-from app.courses.models import CourseTable
-from app.exercises.models import AttemptTable, ExerciseTable
-from app.lessons.models import LessonTable
-from app.training.models import TrainingSessionTable
-from app.users.models import UserTable
-from app.vocabulary.models import WordTable
+from backend.app.associations.models import AssociationTable
+from backend.app.courses.models import CourseTable
+from backend.app.exercises.models import AttemptTable, ExerciseTable
+from backend.app.lessons.models import LessonTable
+from backend.app.training.models import TrainingSessionTable
+from backend.app.users.models import UserTable
+from backend.app.vocabulary.models import WordTable
 
 TABLES = (
     UserTable,

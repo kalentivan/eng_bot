@@ -3,7 +3,7 @@ import os
 from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
-from app.core.model_registry import TABLES
+from backend.app.core.model_registry import TABLES
 
 target_metadata = TABLES[0].metadata
 

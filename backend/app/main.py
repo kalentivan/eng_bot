@@ -6,20 +6,20 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from app.associations import router as associations
-from app.auth import router as auth
-from app.auth.security import InvalidAuth
-from app.core import model_registry  # noqa: F401
-from app.core.config import Settings
-from app.core.errors import Conflict, NotFound
-from app.core.persistence import create_container
-from app.core.services import Services
-from app.courses import router as courses
-from app.exercises import router as exercises
-from app.lessons import router as lessons
-from app.progress import router as progress
-from app.training import router as training
-from app.vocabulary import router as vocabulary
+from backend.app.associations import router as associations
+from backend.app.auth import router as auth
+from backend.app.auth.security import InvalidAuth
+from backend.app.core import model_registry  # noqa: F401
+from backend.app.core.config import Settings
+from backend.app.core.errors import Conflict, NotFound
+from backend.app.core.persistence import create_container
+from backend.app.core.services import Services
+from backend.app.courses import router as courses
+from backend.app.exercises import router as exercises
+from backend.app.lessons import router as lessons
+from backend.app.progress import router as progress
+from backend.app.training import router as training
+from backend.app.vocabulary import router as vocabulary
 
 
 class PublicConfig(BaseModel):

@@ -2,8 +2,8 @@ from uuid import UUID
 
 from metaorm import BaseRepository
 
-from app.core.persistence import IdFilter
-from app.lessons.models import Lesson, LessonTable
+from backend.app.core.persistence import IdFilter
+from backend.app.lessons.models import Lesson, LessonTable
 
 
 class LessonFilter(IdFilter):

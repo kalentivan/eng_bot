@@ -1,9 +1,9 @@
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from app.core.errors import NotFound
-from app.training.models import TrainingSession
-from app.training.repository import TrainingSessionFilter
+from backend.app.core.errors import NotFound
+from backend.app.training.models import TrainingSession
+from backend.app.training.repository import TrainingSessionFilter
 
 
 class TrainingService:

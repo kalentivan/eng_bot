@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from app.core.dependencies import CurrentUser, ServicesDep
-from app.core.http_schemas import AUTH_RESPONSE
-from app.courses.models import Course
+from backend.app.core.dependencies import CurrentUser, ServicesDep
+from backend.app.core.http_schemas import AUTH_RESPONSE
+from backend.app.courses.models import Course
 
 router = APIRouter(prefix="/courses", tags=["courses"], responses={**AUTH_RESPONSE})
 

@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from app.core.config import Settings
-from app.main import create_app
+from backend.app.core.config import Settings
+from backend.app.main import create_app
 
 
 def main():

@@ -2,10 +2,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
-from app.auth.schemas import DevLogin, Session, TelegramLogin, UserView
-from app.auth.service import AuthService
-from app.core.dependencies import CurrentUser, ServicesDep
-from app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
+from backend.app.auth.schemas import DevLogin, Session, TelegramLogin, UserView
+from backend.app.auth.service import AuthService
+from backend.app.core.dependencies import CurrentUser, ServicesDep
+from backend.app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

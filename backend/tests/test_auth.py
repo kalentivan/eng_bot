@@ -5,8 +5,8 @@ from urllib.parse import urlencode
 from uuid import uuid4
 
 import pytest
-from app.auth.security import InvalidAuth, issue_token, validate_init_data, verify_token
-from app.core.config import Settings
+from backend.app.auth.security import InvalidAuth, issue_token, validate_init_data, verify_token
+from backend.app.core.config import Settings
 
 
 def signed_init_data(now, user_id=42, token="test-token"):

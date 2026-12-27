@@ -3,7 +3,7 @@ from typing import ClassVar
 from metaorm import Field
 from sqlalchemy import BigInteger
 
-from app.core.persistence import DTO, EntityTable
+from backend.app.core.persistence import DTO, EntityTable
 
 
 class User(DTO):

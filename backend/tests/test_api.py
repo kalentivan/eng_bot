@@ -8,10 +8,10 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
-from app.core.config import Settings
-from app.core.persistence import create_container
-from app.core.seed import seed
-from app.main import create_app
+from backend.app.core.config import Settings
+from backend.app.core.persistence import create_container
+from backend.app.core.seed import seed
+from backend.app.main import create_app
 from fastapi.testclient import TestClient
 
 ROOT = Path(__file__).resolve().parents[2]

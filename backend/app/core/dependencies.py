@@ -3,10 +3,10 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.auth.security import InvalidAuth
-from app.auth.service import AuthService
-from app.core.services import Services
-from app.users.models import User
+from backend.app.auth.security import InvalidAuth
+from backend.app.auth.service import AuthService
+from backend.app.core.services import Services
+from backend.app.users.models import User
 
 bearer = HTTPBearer(auto_error=False)
 

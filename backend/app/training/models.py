@@ -5,7 +5,7 @@ from uuid import UUID
 from metaorm import Field
 from sqlalchemy import DateTime
 
-from app.core.persistence import DTO, EntityTable
+from backend.app.core.persistence import DTO, EntityTable
 
 
 class TrainingSession(DTO):

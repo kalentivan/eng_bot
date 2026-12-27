@@ -1,5 +1,5 @@
-from app.core.errors import NotFound
-from app.core.persistence import IdFilter
+from backend.app.core.errors import NotFound
+from backend.app.core.persistence import IdFilter
 
 
 class VocabularyService:

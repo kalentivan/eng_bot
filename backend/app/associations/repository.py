@@ -2,8 +2,8 @@ from uuid import UUID
 
 from metaorm import BaseRepository
 
-from app.associations.models import Association, AssociationTable
-from app.core.persistence import IdFilter, insert_for
+from backend.app.associations.models import Association, AssociationTable
+from backend.app.core.persistence import IdFilter, insert_for
 
 
 class AssociationFilter(IdFilter):

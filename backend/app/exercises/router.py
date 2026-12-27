@@ -2,9 +2,9 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
-from app.core.dependencies import CurrentUser, ServicesDep
-from app.core.http_schemas import AUTH_RESPONSE, CONFLICT_RESPONSE, NOT_FOUND_RESPONSE
-from app.exercises.schemas import AnswerRequest, AttemptView
+from backend.app.core.dependencies import CurrentUser, ServicesDep
+from backend.app.core.http_schemas import AUTH_RESPONSE, CONFLICT_RESPONSE, NOT_FOUND_RESPONSE
+from backend.app.exercises.schemas import AnswerRequest, AttemptView
 
 router = APIRouter(
     prefix="/exercises",

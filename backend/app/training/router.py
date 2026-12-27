@@ -1,9 +1,9 @@
 from fastapi import APIRouter
 
-from app.core.dependencies import CurrentUser, ServicesDep
-from app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
-from app.exercises.schemas import ExerciseView
-from app.training.models import TrainingSession
+from backend.app.core.dependencies import CurrentUser, ServicesDep
+from backend.app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
+from backend.app.exercises.schemas import ExerciseView
+from backend.app.training.models import TrainingSession
 
 router = APIRouter(
     prefix="/training", tags=["training"], responses={**AUTH_RESPONSE, **NOT_FOUND_RESPONSE}

@@ -2,10 +2,10 @@ from uuid import UUID
 
 from fastapi import APIRouter
 
-from app.core.dependencies import CurrentUser, ServicesDep
-from app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
-from app.exercises.schemas import ExerciseView
-from app.lessons.models import Lesson
+from backend.app.core.dependencies import CurrentUser, ServicesDep
+from backend.app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
+from backend.app.exercises.schemas import ExerciseView
+from backend.app.lessons.models import Lesson
 
 router = APIRouter(
     prefix="/lessons", tags=["lessons"], responses={**AUTH_RESPONSE, **NOT_FOUND_RESPONSE}

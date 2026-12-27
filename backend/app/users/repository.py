@@ -1,7 +1,7 @@
 from metaorm import BaseRepository
 
-from app.core.persistence import IdFilter, insert_for
-from app.users.models import User, UserTable
+from backend.app.core.persistence import IdFilter, insert_for
+from backend.app.users.models import User, UserTable
 
 
 class UserRepository(BaseRepository[User], table=UserTable, filter_=IdFilter, dto=User):

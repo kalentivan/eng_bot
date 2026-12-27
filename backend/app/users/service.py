@@ -1,8 +1,8 @@
 from uuid import UUID, uuid4
 
-from app.core.persistence import IdFilter
-from app.users.models import User
-from app.users.repository import UserRepository
+from backend.app.core.persistence import IdFilter
+from backend.app.users.models import User
+from backend.app.users.repository import UserRepository
 
 
 class UserService:

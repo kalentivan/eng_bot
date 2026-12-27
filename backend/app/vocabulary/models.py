@@ -2,7 +2,7 @@ from typing import ClassVar
 
 from metaorm import Field
 
-from app.core.persistence import DTO, EntityTable
+from backend.app.core.persistence import DTO, EntityTable
 
 
 class Word(DTO):
