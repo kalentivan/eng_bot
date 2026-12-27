@@ -1,0 +1,111 @@
+# Английский с нуля — MVP
+
+Авторский тренажёр английского языка для Telegram Mini App и браузера. Первый этап:
+16 уроков в плане, один наполненный урок с теорией и упражнениями, 112 слов,
+редактируемые личные ассоциации, проверка ответов и сохранение прогресса.
+ИИ, распознавание речи и озвучка пока выключены.
+
+## Быстрый запуск через Docker Compose
+
+Требуются Docker Desktop/Engine с Compose v2 и доступ на чтение к приватной библиотеке
+[MetaORM](https://github.com/kalentivan/metaorm). Backend использует **uv**, а не pip.
+
+1. Скопируйте `.env.example` в `.env`; замените оба демонстрационных секрета
+   случайными значениями (для пароля PostgreSQL используйте hex без спецсимволов).
+   Генерация каждого значения: `uv run --no-project python -c "import secrets; print(secrets.token_hex(32))"`.
+2. В терминале задайте **METAORM_GITHUB_TOKEN** — GitHub-токен только для чтения
+   содержимого репозитория metaorm. Он передаётся при сборке как BuildKit secret
+   и не попадает в образ. Не добавляйте токен в файлы репозитория.
+3. Запустите:
+
+```bash
+docker compose up --build
+```
+
+- Приложение: http://localhost:8080
+- Swagger: http://localhost:8000/docs
+- Здоровье API: http://localhost:8000/health
+- Готовность БД: http://localhost:8000/ready
+
+PostgreSQL 17 запускается с именованным томом. Одноразовый сервис `migrate`
+выполняет Alembic upgrade и идемпотентный импорт курса до запуска API/бота.
+При выключенном токене бот корректно завершает работу. Для обновления учебных
+материалов: `docker compose run --rm migrate`.
+
+Не используйте `DEV_AUTH=true` на публичном сервере; этот режим работает только
+при `APP_ENV=development`. Порты опубликованы только на localhost. Для Telegram
+в production нужен публичный **HTTPS** reverse proxy до frontend, секрет сессии,
+`TELEGRAM_BOT_TOKEN`, `WEBAPP_URL` и `DEV_AUTH=false`.
+
+## Локальная разработка без Docker
+
+Python 3.14, uv, Node 24, npm, PostgreSQL. Из корня репозитория, после настройки
+обычной Git-аутентификации для чтения приватной MetaORM:
+
+```bash
+uv sync --locked
+uv lock --check
+```
+
+Укажите `DATABASE_URL=postgresql+asyncpg://eng:пароль@localhost:5432/eng`
+в локальной `.env` (БД и роль должны существовать). Используйте шаблон `.env.example`,
+включая `PYTHONPATH=backend`. Команды из корня:
+
+```bash
+uv run --env-file .env alembic upgrade head
+uv run --env-file .env python -m app.core.seed
+uv run --env-file .env uvicorn app.main:create_app --factory --port 8000
+```
+
+В другом терминале:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite проксирует `/api` в локальный API. Бот: `uv run --env-file .env python -m bot.main`
+из корня (опционально). В production без Telegram initData отдельная система
+браузерной регистрации пока не реализована; браузерный деморежим доступен локально.
+
+## Проверки
+
+```bash
+uv run ruff check backend/app backend/tests bot
+uv run pytest -q
+uv run --env-file .env alembic check
+cd frontend
+npm run build
+```
+
+Для тестов PostgreSQL задайте `TEST_DATABASE_URL` на **отдельную тестовую БД**,
+затем `uv run pytest -q`. Без переменной тесты используют временный SQLite,
+но рабочая БД приложения — PostgreSQL. Проверки включают подпись Telegram,
+срок действия, JWT, запрет dev-режима, принадлежность данных, повтор попытки,
+миграцию, импорт и прогресс. Для CI нужно добавить секрет `METAORM_READ_TOKEN`
+в Settings → Secrets and variables → Actions этого репозитория.
+
+Для обновления контракта (не меняйте без согласования):
+
+```bash
+uv run --env-file .env python -m app.core.export_openapi
+cd frontend
+npm run generate:api
+npm run build
+```
+
+## Архитектура
+
+- `backend/app/` — один FastAPI-процесс, предметные модули, модели MetaORM,
+  Pydantic DTO/схемы, репозитории и сервисы.
+- `backend/migrations/` — единственная цепочка Alembic; конфигурация в корне.
+- `frontend/` — Vue 3, TypeScript, Vite, Pinia, Vue Router; API-типы из OpenAPI.
+- `bot/` — Aiogram-адаптер, использует те же сервисы, что и API.
+- `content/` — оригинальные JSON-материалы курса и словаря.
+- `pyproject.toml`, `uv.lock` в корне; MetaORM скачивается из Git,
+  исходники в рабочем дереве eng_bot не дублируются.
+
+Контракты: [ADR](docs/decisions/0001-architecture.md) · [Модель данных](docs/data-model.md)
+· [API](docs/openapi-contract.md) · [Формат материалов](docs/content-format.md)
+· [План агентов](docs/CODEX_PROMPTS.md)

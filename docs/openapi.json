@@ -7,7 +7,7 @@
   "paths": {
     "/health": {
       "get": {
-        "summary": "Health",
+        "summary": "Состояние процесса",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -23,7 +23,7 @@
     },
     "/ready": {
       "get": {
-        "summary": "Ready",
+        "summary": "Готовность базы данных",
         "operationId": "ready_ready_get",
         "responses": {
           "200": {
@@ -39,7 +39,7 @@
     },
     "/api/v1/config": {
       "get": {
-        "summary": "Config",
+        "summary": "Доступные возможности",
         "operationId": "config_api_v1_config_get",
         "responses": {
           "200": {
@@ -60,7 +60,7 @@
         "tags": [
           "auth"
         ],
-        "summary": "Telegram Login",
+        "summary": "Вход через Telegram",
         "operationId": "telegram_login_api_v1_auth_telegram_post",
         "requestBody": {
           "content": {
@@ -83,6 +83,16 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -101,7 +111,7 @@
         "tags": [
           "auth"
         ],
-        "summary": "Dev Login",
+        "summary": "Вход в режиме разработки",
         "operationId": "dev_login_api_v1_auth_dev_post",
         "requestBody": {
           "content": {
@@ -124,6 +134,16 @@
               }
             }
           },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -142,7 +162,7 @@
         "tags": [
           "auth"
         ],
-        "summary": "Me",
+        "summary": "Профиль пользователя",
         "operationId": "me_api_v1_auth_me_get",
         "responses": {
           "200": {
@@ -151,6 +171,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UserView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -168,7 +198,7 @@
         "tags": [
           "courses"
         ],
-        "summary": "Courses",
+        "summary": "Список курсов",
         "operationId": "courses_api_v1_courses_get",
         "responses": {
           "200": {
@@ -181,6 +211,16 @@
                   },
                   "type": "array",
                   "title": "Response Courses Api V1 Courses Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -198,7 +238,7 @@
         "tags": [
           "lessons"
         ],
-        "summary": "Lessons",
+        "summary": "Список уроков",
         "operationId": "lessons_api_v1_lessons_get",
         "security": [
           {
@@ -239,6 +279,26 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -257,7 +317,7 @@
         "tags": [
           "lessons"
         ],
-        "summary": "Lesson",
+        "summary": "Учебные блоки урока",
         "operationId": "lesson_api_v1_lessons__lesson_id__get",
         "security": [
           {
@@ -287,6 +347,26 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -305,7 +385,7 @@
         "tags": [
           "lessons"
         ],
-        "summary": "Exercises",
+        "summary": "Упражнения урока",
         "operationId": "exercises_api_v1_lessons__lesson_id__exercises_get",
         "security": [
           {
@@ -339,6 +419,26 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -357,7 +457,7 @@
         "tags": [
           "vocabulary"
         ],
-        "summary": "Words",
+        "summary": "Список слов",
         "operationId": "words_api_v1_words_get",
         "security": [
           {
@@ -404,6 +504,26 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -422,7 +542,7 @@
         "tags": [
           "vocabulary"
         ],
-        "summary": "Word",
+        "summary": "Карточка слова",
         "operationId": "word_api_v1_words__word_id__get",
         "security": [
           {
@@ -452,6 +572,26 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -470,7 +610,7 @@
         "tags": [
           "associations"
         ],
-        "summary": "Get",
+        "summary": "Личная ассоциация",
         "operationId": "get_api_v1_words__word_id__association_get",
         "security": [
           {
@@ -508,6 +648,26 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -524,7 +684,7 @@
         "tags": [
           "associations"
         ],
-        "summary": "Save",
+        "summary": "Сохранение личной ассоциации",
         "operationId": "save_api_v1_words__word_id__association_put",
         "security": [
           {
@@ -564,6 +724,26 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -582,7 +762,7 @@
         "tags": [
           "exercises"
         ],
-        "summary": "Answer",
+        "summary": "Проверка и сохранение ответа",
         "operationId": "answer_api_v1_exercises__exercise_id__attempts_post",
         "security": [
           {
@@ -622,6 +802,36 @@
               }
             }
           },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Конфликт идентификатора запроса",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -640,7 +850,7 @@
         "tags": [
           "training"
         ],
-        "summary": "Start",
+        "summary": "Создание тренировки",
         "operationId": "start_api_v1_training_sessions_post",
         "responses": {
           "201": {
@@ -649,6 +859,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/TrainingSession"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -666,7 +896,7 @@
         "tags": [
           "training"
         ],
-        "summary": "Phrases",
+        "summary": "Фразы для практики",
         "operationId": "phrases_api_v1_training_phrases_get",
         "responses": {
           "200": {
@@ -679,6 +909,26 @@
                   },
                   "type": "array",
                   "title": "Response Phrases Api V1 Training Phrases Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -696,7 +946,7 @@
         "tags": [
           "progress"
         ],
-        "summary": "Progress",
+        "summary": "Личный прогресс",
         "operationId": "progress_api_v1_progress_get",
         "responses": {
           "200": {
@@ -705,6 +955,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Progress"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -894,6 +1154,19 @@
           "device_id"
         ],
         "title": "DevLogin"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorResponse"
       },
       "ExerciseView": {
         "properties": {
