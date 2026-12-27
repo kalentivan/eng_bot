@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def database(tmp_path, monkeypatch):
     url = os.getenv("TEST_DATABASE_URL", f"sqlite+aiosqlite:///{tmp_path / 'test.db'}")
     monkeypatch.setenv("DATABASE_URL", url)
-    config = Config(str(ROOT / "backend/alembic.ini"))
+    config = Config(str(ROOT / "alembic.ini"))
     # Интеграционный тест предполагает отдельную тестовую БД (не production).
     command.upgrade(config, "head")
 

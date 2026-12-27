@@ -4,7 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14,<3.15"
 dependencies = [
   "fastapi==0.141.1", "uvicorn==0.52.4", "pydantic==2.13.4", "pydantic-settings==2.15.0",
-  "asyncpg==0.31.0", "alembic==1.19.1",
+  "eng-metaorm==0.1.0", "asyncpg==0.31.0", "alembic==1.19.1",
   "pyjwt==2.13.0", "aiogram==3.31.0",
 ]
 
@@ -12,8 +12,8 @@ dependencies = [
 dev = ["pytest", "pytest-asyncio", "httpx==0.28.1", "ruff", "aiosqlite==0.22.1"]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
-testpaths = ["tests"]
+pythonpath = ["backend", "."]
+testpaths = ["backend/tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
@@ -23,3 +23,6 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.uv.sources]
+eng-metaorm = { git = "https://github.com/kalentivan/metaorm.git", rev = "70f3def0a6c6c75c2e6dc468e0540c937fa5e524" }
