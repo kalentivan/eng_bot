@@ -18,3 +18,6 @@ One FastAPI monolith; bot process is a separate adapter, **not separate API**. O
 
 ## Definition of success
 Working demo accessible to real users, one lesson fully traversable, words and mnemonic persists, answers checked and attempts recorded, 10–20 schools contacted, at least one interested in piloting. Verify product demand before expanding the system.
+
+## ORM
+Use ABIE's extended internal MetaORM, not the similarly named PyPI package. Preserve source confidentiality and record the source revision.
