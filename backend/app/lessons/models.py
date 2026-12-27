@@ -1,0 +1,26 @@
+from typing import ClassVar
+from uuid import UUID
+from sqlalchemy import JSON, UniqueConstraint
+from metaorm import Field
+from app.core.persistence import DTO, EntityTable
+
+
+class Lesson(DTO):
+    course_id: UUID
+    position: int
+    title: str
+    summary: str
+    published: bool = False
+    blocks: list[dict] = []
+
+
+class LessonTable(EntityTable[Lesson], table=True):
+    __tablename__ = "lessons"
+    __table_args__ = (UniqueConstraint("course_id", "position"),)
+    dto_type: ClassVar = Lesson
+    course_id: UUID = Field(foreign_key="courses.id", index=True)
+    position: int
+    title: str = Field(max_length=200)
+    summary: str
+    published: bool = False
+    blocks: list[dict] = Field(default_factory=list, sa_type=JSON)
