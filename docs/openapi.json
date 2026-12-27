@@ -55,6 +55,55 @@
         }
       }
     },
+    "/api/v1/images/{image_id}": {
+      "get": {
+        "tags": [
+          "associations"
+        ],
+        "summary": "Приватная безопасная иллюстрация",
+        "operationId": "get_image_api_v1_images__image_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "image_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Image Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/svg+xml": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/telegram": {
       "post": {
         "tags": [
@@ -665,7 +714,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Word"
+                    "$ref": "#/components/schemas/PersonalWordView"
                   },
                   "title": "Response Personal Api V1 Words Personal Get"
                 }
@@ -956,6 +1005,232 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AssociationView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/words/{word_id}/association/suggestions": {
+      "get": {
+        "tags": [
+          "associations"
+        ],
+        "summary": "История предложений ассоциаций",
+        "operationId": "suggestions_api_v1_words__word_id__association_suggestions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "word_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Word Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GenerationView"
+                  },
+                  "title": "Response Suggestions Api V1 Words  Word Id  Association Suggestions Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "associations"
+        ],
+        "summary": "Предложить новую ассоциацию",
+        "operationId": "suggest_api_v1_words__word_id__association_suggestions_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "word_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Word Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationView"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нужна действительная сессия",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ресурс не найден",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/words/{word_id}/association/image": {
+      "post": {
+        "tags": [
+          "associations"
+        ],
+        "summary": "Создать и сохранить персональную иллюстрацию",
+        "operationId": "image_api_v1_words__word_id__association_image_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "word_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Word Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImageInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationView"
                 }
               }
             }
@@ -1596,6 +1871,54 @@
           }
         }
       }
+    },
+    "/api/v1/speech/transcribe": {
+      "post": {
+        "tags": [
+          "speech"
+        ],
+        "summary": "Диктовка личной ассоциации",
+        "operationId": "transcribe_api_v1_speech_transcribe_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1666,6 +1989,29 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "image_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Id"
+          },
+          "image_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Description"
           }
         },
         "type": "object",
@@ -1948,6 +2294,52 @@
         ],
         "title": "ExerciseView"
       },
+      "GenerationInput": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id"
+        ],
+        "title": "GenerationInput"
+      },
+      "GenerationView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "created_at"
+        ],
+        "title": "GenerationView"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1960,6 +2352,31 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ImageInput": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Request Id"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "default": ""
+          },
+          "regenerate": {
+            "type": "boolean",
+            "title": "Regenerate",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id"
+        ],
+        "title": "ImageInput"
       },
       "Lesson": {
         "properties": {
@@ -2137,6 +2554,80 @@
         ],
         "title": "PersonalWord"
       },
+      "PersonalWordView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "english": {
+            "type": "string",
+            "title": "English"
+          },
+          "russian": {
+            "type": "string",
+            "title": "Russian"
+          },
+          "transcription": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcription"
+          },
+          "example": {
+            "type": "string",
+            "title": "Example",
+            "default": ""
+          },
+          "association_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Association Text"
+          },
+          "image_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Id"
+          },
+          "image_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "english",
+          "russian"
+        ],
+        "title": "PersonalWordView"
+      },
       "Progress": {
         "properties": {
           "attempts": {
@@ -2203,6 +2694,14 @@
             "type": "boolean",
             "title": "Ai Enabled"
           },
+          "ai_demo": {
+            "type": "boolean",
+            "title": "Ai Demo"
+          },
+          "stt_enabled": {
+            "type": "boolean",
+            "title": "Stt Enabled"
+          },
           "voice_enabled": {
             "type": "boolean",
             "title": "Voice Enabled"
@@ -2220,6 +2719,8 @@
         "required": [
           "dev_auth",
           "ai_enabled",
+          "ai_demo",
+          "stt_enabled",
           "voice_enabled",
           "tts_enabled",
           "written_limit_seconds"
@@ -2504,6 +3005,19 @@
           "created_at"
         ],
         "title": "TrainingSession"
+      },
+      "TranscriptView": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "TranscriptView"
       },
       "UserView": {
         "properties": {

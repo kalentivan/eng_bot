@@ -44,6 +44,8 @@ _SENSITIVE_KEYS = {
     "init_data",
     "cookie",
     "api_key",
+    "ai_api_key",
+    "stt_api_key",
     "credentials",
     "aws_secret_access_key",
     "aws_access_key_id",

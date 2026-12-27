@@ -9,6 +9,8 @@ from backend.app.exercises.repository import (
     ExerciseRepository,
 )
 from backend.app.exercises.service import ExerciseService
+from backend.app.integrations.ai.repository import GenerationRepository
+from backend.app.integrations.ai.service import MnemonicService
 from backend.app.lessons.repository import LessonRepository
 from backend.app.lessons.service import LessonService
 from backend.app.progress.service import ProgressService
@@ -25,7 +27,14 @@ from backend.app.vocabulary.service import VocabularyService
 
 
 class Services:
-    def __init__(self, container, written_limit_seconds=5):
+    def __init__(
+        self,
+        container,
+        written_limit_seconds=5,
+        mnemonic_provider=None,
+        daily_limit=20,
+        minute_limit=6,
+    ):
         repo = container.get_repository
         self.users = UserService(repo(UserRepository))
         self.courses = CourseService(repo(CourseRepository))
@@ -34,6 +43,13 @@ class Services:
             repo(WordRepository), repo(LessonWordRepository), repo(PersonalWordRepository)
         )
         self.associations = AssociationService(repo(AssociationRepository), self.vocabulary)
+        self.mnemonics = MnemonicService(
+            repo(GenerationRepository),
+            self.vocabulary,
+            mnemonic_provider,
+            daily_limit,
+            minute_limit,
+        )
         self.training = TrainingService(
             repo(TrainingSessionRepository), repo(AudioListenRepository)
         )

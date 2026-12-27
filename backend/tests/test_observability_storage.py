@@ -102,3 +102,20 @@ async def test_tts_cache():
     provider.synthesize.assert_awaited_once_with("hello", language="en")
     await service.audio("hello", "ru")
     assert provider.synthesize.await_count == 2
+
+
+@pytest.mark.parametrize(
+    "svg",
+    [
+        '<svg viewBox="0 0 10 10"><script>alert(1)</script></svg>',
+        '<svg viewBox="0 0 10 10" onload="alert(1)"/>',
+        '<svg viewBox="0 0 10 10"><rect fill="url(https://evil.example/x)"/></svg>',
+        '<svg viewBox="0 0 10 10"><foreignObject/></svg>',
+        '<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg viewBox="0 0 10 10">&x;</svg>',
+    ],
+)
+def test_svg_safety(svg):
+    from backend.app.integrations.ai.svg import sanitize_svg
+
+    with pytest.raises(ValueError):
+        sanitize_svg(svg)

@@ -1,13 +1,16 @@
 from uuid import UUID
 
 from metaorm import BaseRepository
+from sqlalchemy import and_, or_, select
 
+from backend.app.associations.models import AssociationTable
 from backend.app.core.persistence import IdFilter, insert_for
 from backend.app.vocabulary.models import (
     LessonWord,
     LessonWordTable,
     PersonalWord,
     PersonalWordTable,
+    PersonalWordView,
     Word,
     WordTable,
 )
@@ -50,3 +53,39 @@ class PersonalWordRepository(
             return await self.get_item(
                 PersonalWordFilter(user_id=item.user_id, word_id=item.word_id)
             )
+
+    async def list_view(self, user_id, offset, limit, search):
+        stmt = (
+            select(
+                WordTable,
+                AssociationTable.text,
+                AssociationTable.image_id,
+                AssociationTable.image_description,
+            )
+            .join(PersonalWordTable, PersonalWordTable.word_id == WordTable.id)
+            .outerjoin(
+                AssociationTable,
+                and_(AssociationTable.user_id == user_id, AssociationTable.word_id == WordTable.id),
+            )
+            .where(PersonalWordTable.user_id == user_id)
+        )
+        if search:
+            stmt = stmt.where(
+                or_(
+                    WordTable.english.icontains(search, autoescape=True),
+                    WordTable.russian.icontains(search, autoescape=True),
+                )
+            )
+        async with self.transaction() as session:
+            result = await session.exec(
+                stmt.order_by(WordTable.english).offset(offset).limit(limit)
+            )
+            return [
+                PersonalWordView(
+                    **word.to_item().model_dump(),
+                    association_text=text,
+                    image_id=image_id,
+                    image_description=description,
+                )
+                for word, text, image_id, description in result.all()
+            ]

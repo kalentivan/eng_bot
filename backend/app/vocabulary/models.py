@@ -15,6 +15,12 @@ class Word(DTO):
     example: str = ""
 
 
+class PersonalWordView(Word):
+    association_text: str | None = None
+    image_id: UUID | None = None
+    image_description: str | None = None
+
+
 class WordTable(EntityTable[Word], table=True):
     __tablename__ = "words"
     dto_type: ClassVar = Word

@@ -1,6 +1,6 @@
 # Модель данных v1
 
-База PostgreSQL, миграции `0001` и `0002`. Метаданные таблиц формируются MetaORM/SQLModel,
+База PostgreSQL, миграции `0001`, `0002` и `0003`. Метаданные таблиц формируются MetaORM/SQLModel,
 изолированы по предметным модулям. PK — UUID, сгенерированный приложением;
 учебные записи используют UUIDv5 для идемпотентного импорта.
 
@@ -12,7 +12,7 @@
 | words | id, english, russian, transcription (nullable), example | уникальный english, индекс |
 | lesson_words | id, lesson_id → lessons, word_id → words | UNIQUE(lesson_id, word_id); учебная привязка |
 | personal_words | id, user_id → users, word_id → words, created_at | UNIQUE(user_id, word_id); добавляется явно или вместе с ассоциацией |
-| associations | id, user_id → users, word_id → words, text, updated_at | UNIQUE(user_id, word_id); обновляется только владельцем; текст до 2000 символов |
+| associations | id, user_id → users, word_id → words, text, image_id, image_description, updated_at | UNIQUE(user_id, word_id); обновляется только владельцем; текст до 2000 символов |
 | exercises | id, lesson_id → lessons, position, kind, prompt, options JSON, accepted_answers JSON, explanation | UNIQUE(lesson_id, position), ответы только на сервере |
 | training_sessions | id, user_id → users, mode, created_at | сессия принадлежит одному пользователю |
 | attempt_tickets | id, user_id, exercise_id, client_request_id, issued_at, deadline, direction, session_id | UNIQUE(user_id, client_request_id); серверный идентификатор выдачи |
@@ -28,19 +28,18 @@
 Сессия другого пользователя недоступна (404). Пользовательские UUID не принимаются
 в запросах на чтение/изменение чужой ассоциации или прогресса.
 
-## Предлагаемое расширение (не мигрировано)
+## Мнемотехника и голос
 
-**AI:** association_suggestions(id, user_id, word_id, text, provider, model,
-prompt_version, created_at, status); image_cache(id, cache_key UNIQUE, sanitized_svg,
-created_at); ai_generations(id, user_id, request_id, kind, status, token_usage,
-cost, created_at), UNIQUE(user_id, request_id). При выборе варианта ассоциация
-сохраняется в associations; список подсказок персонален, общий кеш не содержит
-личного текста и ключей. Квота/лимиты атомарно резервируются до вызова.
+Миграция 0003 создаёт `mnemonic_generations`: id, user_id, word_id (nullable
+для STT), request_id, kind, status, input_hash, cache_key, text, svg, created_at.
+UNIQUE(user_id, request_id). До обращения к провайдеру резервируется квота
+под блокировкой строки пользователя в PostgreSQL. SVG и его описание хранятся
+в приватной записи, а ассоциация ссылается на выбранную иллюстрацию.
+При успехе обновление ассоциации и личного словаря выполняется в одной транзакции.
+Текст диктовки не записывается в ассоциацию или историю провайдера.
 
-**Voice:** speech_assets(id, kind, content_hash, provider, mime, storage_key);
-training attempts могут ссылаться на текст распознавания и надёжность,
-voice submissions с UNIQUE(user_id, request_id), связаны с тренировочной сессией.
-Ненадёжное распознавание не считается ошибкой ученика. Миграции и контракты
-расширения согласовываются до реализации.
+Озвучки публичных фраз и слов сохраняются в MinIO по хешу текста, языка
+и версии движка; в локальном режиме используется ограниченный кеш в памяти.
+Активная оценка голосового ответа пока не реализована.
 
 Миграция 0002 переносит существующие сохранённые ассоциации в личный словарь и сохраняет старые результаты (длительность неизвестна, поэтому 0). Серверная выдача задания обязательна для новых попыток. Точность рассчитывается по correct/incorrect; timeout отдельно. Процент урока — уникальные верные упражнения / все упражнения × 100.

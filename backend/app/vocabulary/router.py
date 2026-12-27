@@ -5,7 +5,7 @@ from fastapi import APIRouter, Query
 
 from backend.app.core.dependencies import CurrentUser, ServicesDep
 from backend.app.core.http_schemas import AUTH_RESPONSE, NOT_FOUND_RESPONSE
-from backend.app.vocabulary.models import PersonalWord, Word
+from backend.app.vocabulary.models import PersonalWord, PersonalWordView, Word
 
 router = APIRouter(
     prefix="/words", tags=["vocabulary"], responses={**AUTH_RESPONSE, **NOT_FOUND_RESPONSE}
@@ -22,7 +22,7 @@ async def words(
     return await services.vocabulary.list(offset, limit)
 
 
-@router.get("/personal", response_model=list[Word], summary="Личный словарь")
+@router.get("/personal", response_model=list[PersonalWordView], summary="Личный словарь")
 async def personal(
     services: ServicesDep,
     user: CurrentUser,

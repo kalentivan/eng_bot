@@ -1,8 +1,10 @@
 """Сквозная проверка S3-клиента на выделенном тестовом бакете."""
 
 import asyncio
+import io
 import json
 import os
+import wave
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
@@ -12,6 +14,8 @@ from backend.app.core.config import Settings
 from backend.app.core.logging import configure_logging
 from backend.app.integrations.s3 import S3
 from backend.app.integrations.s3.curriculum import publish_curriculum
+from backend.app.integrations.speech.provider import EspeakProvider
+from backend.app.integrations.speech.service import TTSService
 
 
 async def main():
@@ -52,6 +56,13 @@ async def main():
             await storage.delete_file(key)
             await storage.delete_file(file_key)
         assert not await storage.file_exists(key)
+        if os.getenv("S3_SMOKE_TTS") == "true":
+            tts = TTSService(EspeakProvider(), storage)
+            for language, text in (("ru", "Я готов"), ("en", "I am ready")):
+                data = await tts.audio(text, language)
+                with wave.open(io.BytesIO(data), "rb") as wav:
+                    assert wav.getnframes() > 0
+                assert await tts.audio(text, language) == data
 
 
 if __name__ == "__main__":

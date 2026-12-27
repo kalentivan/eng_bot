@@ -220,3 +220,110 @@ def test_written_deadline(database):
         assert (
             p["timeout_attempts"] == 1 and p["accuracy"] == 0 and p["lessons"][0]["percentage"] == 0
         )
+
+
+def test_mnemonic_flow(database):
+    settings = Settings(
+        app_env="development",
+        dev_auth=True,
+        database_url=database,
+        session_secret="test" * 12,
+        ai_provider="demo",
+        ai_minute_limit=8,
+        stt_enabled=True,
+        stt_api_key="not-real",
+    )
+    with TestClient(create_app(settings)) as client:
+        headers, other = login(client), login(client)
+        word = client.get("/api/v1/words", headers=headers).json()[0]
+        base = f"/api/v1/words/{word['id']}/association"
+        body = {"request_id": str(uuid4())}
+        first = client.post(base + "/suggestions", headers=headers, json=body)
+        assert first.status_code == 200, first.text
+        assert (
+            client.post(base + "/suggestions", headers=headers, json=body).json()["id"]
+            == first.json()["id"]
+        )
+        second = client.post(
+            base + "/suggestions", headers=headers, json={"request_id": str(uuid4())}
+        )
+        assert second.json()["text"] != first.json()["text"]
+        generated = client.post(
+            base + "/image", headers=headers, json={"request_id": str(uuid4()), "description": ""}
+        )
+        assert generated.status_code == 200, generated.text
+        image_id = generated.json()["id"]
+        saved = client.get(base, headers=headers).json()
+        assert saved["text"] == generated.json()["text"] and saved["image_id"] == image_id
+        img = client.get(f"/api/v1/images/{image_id}", headers=headers)
+        assert img.status_code == 200 and img.headers["content-type"].startswith("image/svg+xml")
+        assert client.get(f"/api/v1/images/{image_id}", headers=other).status_code == 404
+        assert len(client.get("/api/v1/words/personal", headers=headers).json()) == 1
+        assert client.get("/api/v1/words/personal", headers=other).json() == []
+        replacement = client.post(
+            base + "/image",
+            headers=headers,
+            json={"request_id": str(uuid4()), "description": "Красный дом"},
+        )
+        assert replacement.status_code == 200, replacement.text
+        assert client.get(base, headers=headers).json()["image_description"] == "Красный дом"
+        cached = client.post(
+            base + "/image",
+            headers=headers,
+            json={"request_id": str(uuid4()), "description": "Красный дом"},
+        )
+        assert cached.status_code == 200, cached.text
+        assert (
+            client.get(f"/api/v1/images/{cached.json()['id']}", headers=headers).content
+            == client.get(f"/api/v1/images/{replacement.json()['id']}", headers=headers).content
+        )
+
+        regenerated = client.post(
+            base + "/image",
+            headers=headers,
+            json={"request_id": str(uuid4()), "description": "Красный дом", "regenerate": True},
+        )
+        assert regenerated.status_code == 200, regenerated.text
+        assert (
+            client.get(f"/api/v1/images/{regenerated.json()['id']}", headers=headers).content
+            != client.get(f"/api/v1/images/{cached.json()['id']}", headers=headers).content
+        )
+        cached = regenerated
+        from unittest.mock import AsyncMock
+
+        client.app.state.services.mnemonics.provider.image = AsyncMock(
+            side_effect=RuntimeError("test")
+        )
+        failed = client.post(
+            base + "/image",
+            headers=headers,
+            json={"request_id": str(uuid4()), "description": "Ошибка"},
+        )
+        assert failed.status_code == 503, failed.text
+        assert client.get(base, headers=headers).json()["image_id"] == cached.json()["id"]
+        client.put(base, headers=headers, json={"text": "Другая ассоциация"})
+        saved = client.get(base, headers=headers).json()
+        assert saved["image_description"] == "Красный дом" and saved["text"] == "Другая ассоциация"
+
+        client.app.state.stt = AsyncMock()
+        client.app.state.stt.transcribe.return_value = "Продиктованный текст"
+        transcript = client.post(
+            f"/api/v1/speech/transcribe?request_id={uuid4()}",
+            headers={**headers, "Content-Type": "audio/webm"},
+            content=b"audio",
+        )
+        assert transcript.status_code == 200, transcript.text
+        assert transcript.json()["text"] == "Продиктованный текст"
+        assert client.get(base, headers=headers).json()["text"] == "Другая ассоциация"
+
+        # Квота учитывает и неудачные вызовы; другой пользователь имеет независимый лимит.
+        limited = client.post(
+            base + "/suggestions", headers=headers, json={"request_id": str(uuid4())}
+        )
+        assert limited.status_code == 429, limited.text
+        assert (
+            client.post(
+                base + "/suggestions", headers=other, json={"request_id": str(uuid4())}
+            ).status_code
+            == 200
+        )

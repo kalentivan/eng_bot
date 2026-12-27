@@ -35,21 +35,7 @@ class VocabularyService:
         )
 
     async def personal(self, user_id, offset=0, limit=200, search=""):
-        links = [
-            link
-            async for link in self.personal_words.get_items(PersonalWordFilter(user_id=user_id))
-        ]
-        words = sorted(
-            [await self.get(link.word_id) for link in links],
-            key=lambda word: word.english.casefold(),
-        )
-        if search:
-            words = [
-                word
-                for word in words
-                if search.casefold() in f"{word.english} {word.russian}".casefold()
-            ]
-        return words[offset : offset + limit]
+        return await self.personal_words.list_view(user_id, offset, limit, search)
 
     async def count_personal(self, user_id):
         return len(

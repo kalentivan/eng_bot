@@ -2,6 +2,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Request, Response
+from pydantic import BaseModel
 
 from backend.app.core.dependencies import CurrentUser, ServicesDep
 
@@ -46,3 +47,28 @@ async def phrase(
         raise HTTPException(404, "Фраза не найдена")
     text = exercise.prompt if language == "ru" else exercise.accepted_answers[0]
     return await render(request, text, language)
+
+
+class TranscriptView(BaseModel):
+    text: str
+
+
+@router.post("/transcribe", response_model=TranscriptView, summary="Диктовка личной ассоциации")
+async def transcribe(request: Request, services: ServicesDep, user: CurrentUser, request_id: UUID):
+    if request.app.state.stt is None:
+        raise HTTPException(503, "Диктовка пока недоступна")
+    mime = request.headers.get("content-type", "").split(";")[0]
+    if mime not in {"audio/webm", "audio/ogg", "audio/mp4", "audio/wav"}:
+        raise HTTPException(415, "Неподдерживаемый формат аудио")
+    data = bytearray()
+    async for chunk in request.stream():
+        data.extend(chunk)
+        if len(data) > 3 * 1024 * 1024:
+            raise HTTPException(413, "Запись слишком большая")
+    if not data:
+        raise HTTPException(422, "Запись пуста")
+    return TranscriptView(
+        text=await services.mnemonics.transcribe(
+            user.id, request_id, request.app.state.stt, bytes(data), mime
+        )
+    )

@@ -117,16 +117,19 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           version: '0.13.15'
-      - name: Проверка Python S3-клиента на MinIO
+      - name: Установка движка озвучки
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends espeak-ng
+      - name: Проверка Python S3-клиента и TTS на MinIO
         env:
           PYTHONPATH: .
           S3_ENABLED: 'true'
           S3_ENDPOINT_URL: http://127.0.0.1:9000
+          S3_SMOKE_TTS: 'true'
         # Изолированная uv-среда с теми же версиями, без приватной MetaORM.
         run: >
           uv run --no-project --python 3.14
           --with pydantic==2.13.4 --with pydantic-settings==2.15.0
-          --with aioboto3==15.5.0 --with botocore==1.40.61 --with loguru==0.7.3
+          --with aioboto3==15.5.0 --with botocore==1.40.61 --with loguru==0.7.3 --with aiohttp==3.14.5
           python infra/smoke_s3.py
       - name: Диагностика инфраструктуры
         if: failure()

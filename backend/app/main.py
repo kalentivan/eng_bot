@@ -11,16 +11,17 @@ from backend.app.auth import router as auth
 from backend.app.auth.security import InvalidAuth
 from backend.app.core import model_registry  # noqa: F401
 from backend.app.core.config import Settings
-from backend.app.core.errors import Conflict, NotFound
+from backend.app.core.errors import Conflict, NotFound, ProviderUnavailable, RateLimit
 from backend.app.core.logging import configure_logging, logger
 from backend.app.core.logging.middleware import RequestLoggingMiddleware
 from backend.app.core.persistence import create_container
 from backend.app.core.services import Services
 from backend.app.courses import router as courses
 from backend.app.exercises import router as exercises
+from backend.app.integrations.ai.provider import CompatibleMnemonicProvider, FakeMnemonicProvider
 from backend.app.integrations.s3 import S3
 from backend.app.integrations.speech import router as speech
-from backend.app.integrations.speech.provider import EspeakProvider
+from backend.app.integrations.speech.provider import CompatibleSTTProvider, EspeakProvider
 from backend.app.integrations.speech.service import TTSService
 from backend.app.lessons import router as lessons
 from backend.app.progress import router as progress
@@ -31,6 +32,8 @@ from backend.app.vocabulary import router as vocabulary
 class PublicConfig(BaseModel):
     dev_auth: bool
     ai_enabled: bool
+    ai_demo: bool
+    stt_enabled: bool
     voice_enabled: bool
     tts_enabled: bool
     written_limit_seconds: int
@@ -51,7 +54,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             container = create_container(settings.database_url)
             stack.push_async_callback(container.close)
             app.state.container = container
-            app.state.services = Services(container, settings.written_limit_seconds)
+            provider = (
+                FakeMnemonicProvider()
+                if settings.ai_provider == "demo"
+                else CompatibleMnemonicProvider(
+                    settings.ai_base_url, settings.ai_api_key.get_secret_value(), settings.ai_model
+                )
+                if settings.ai_provider == "compatible"
+                else None
+            )
+            app.state.services = Services(
+                container,
+                settings.written_limit_seconds,
+                provider,
+                settings.ai_daily_limit,
+                settings.ai_minute_limit,
+            )
+            app.state.stt = (
+                CompatibleSTTProvider(
+                    settings.stt_base_url,
+                    settings.stt_api_key.get_secret_value(),
+                    settings.stt_model,
+                )
+                if settings.stt_enabled
+                else None
+            )
             app.state.storage = (
                 await stack.enter_async_context(S3(settings)) if settings.s3_enabled else None
             )
@@ -98,7 +125,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def config():
         return {
             "dev_auth": settings.dev_auth,
-            "ai_enabled": False,
+            "ai_enabled": settings.ai_provider != "disabled",
+            "ai_demo": settings.ai_provider == "demo",
+            "stt_enabled": settings.stt_enabled,
             "voice_enabled": False,
             "tts_enabled": settings.tts_enabled,
             "written_limit_seconds": settings.written_limit_seconds,
@@ -116,6 +145,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def conflict(request: Request, exc: Conflict):
         return JSONResponse(status_code=409, content={"detail": str(exc)})
 
+    @app.exception_handler(RateLimit)
+    async def rate_limit(request: Request, exc: RateLimit):
+        return JSONResponse(status_code=429, content={"detail": str(exc)})
+
+    @app.exception_handler(ProviderUnavailable)
+    async def provider_unavailable(request: Request, exc: ProviderUnavailable):
+        return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+    app.include_router(associations.image_router, prefix="/api/v1")
     for module in (
         auth,
         courses,
