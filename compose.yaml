@@ -3,6 +3,7 @@ x-backend: &backend
   build:
     context: .
     dockerfile: backend/Dockerfile
+    secrets: [metaorm_token]
   environment:
     APP_ENV: ${APP_ENV:-production}
     DEV_AUTH: ${DEV_AUTH:-false}
@@ -56,3 +57,7 @@ services:
     command: ["python", "-m", "bot.main"]
 volumes:
   pgdata:
+
+secrets:
+  metaorm_token:
+    environment: METAORM_GITHUB_TOKEN
