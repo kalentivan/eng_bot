@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: eng-trainer
+    orgId: 1
+    folder: English Trainer
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

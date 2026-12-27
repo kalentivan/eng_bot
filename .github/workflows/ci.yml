@@ -90,4 +90,33 @@ jobs:
         env:
           METAORM_GITHUB_TOKEN: placeholder-for-config-only
           POSTGRES_PASSWORD: example-for-config-only
+          MINIO_ROOT_USER: engadmin
+          MINIO_ROOT_PASSWORD: example-for-config-only
+          S3_ACCESS_KEY: engapp
+          S3_SECRET_KEY: example-for-config-only
+          GRAFANA_ADMIN_PASSWORD: example-for-config-only
         run: docker compose config --quiet
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      METAORM_GITHUB_TOKEN: placeholder-for-config-only
+      POSTGRES_PASSWORD: example-for-config-only
+      SESSION_SECRET: ci-test-session-secret-not-for-production
+      MINIO_ROOT_USER: engadmin
+      MINIO_ROOT_PASSWORD: example-minio-admin-password
+      S3_ACCESS_KEY: engapp
+      S3_SECRET_KEY: example-minio-service-password
+      GRAFANA_ADMIN_PASSWORD: example-grafana-admin-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка стека хранилища и журналов
+        run: sh infra/smoke-compose.sh
+      - name: Диагностика инфраструктуры
+        if: failure()
+        run: docker compose logs --tail=100 minio minio-init loki promtail grafana
+      - name: Остановка тестового окружения
+        if: always()
+        run: docker compose down -v

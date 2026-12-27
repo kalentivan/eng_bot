@@ -10,7 +10,7 @@
 Требуются Docker Desktop/Engine с Compose v2 и доступ на чтение к приватной библиотеке
 [MetaORM](https://github.com/kalentivan/metaorm). Backend использует **uv**, а не pip.
 
-1. Скопируйте `.env.example` в `.env`; замените оба демонстрационных секрета
+1. Скопируйте `.env.example` в `.env`; замените все демонстрационные секреты
    случайными значениями (для пароля PostgreSQL используйте hex без спецсимволов).
    Генерация каждого значения: `uv run --no-project python -c "import secrets; print(secrets.token_hex(32))"`.
 2. В терминале задайте **METAORM_GITHUB_TOKEN** — GitHub-токен только для чтения
@@ -25,10 +25,16 @@ docker compose up --build
 - Приложение: http://localhost:8080
 - Swagger: http://localhost:8000/docs
 - Здоровье API: http://localhost:8000/health
-- Готовность БД: http://localhost:8000/ready
+- Готовность БД и S3: http://localhost:8000/ready
+- Grafana (дашборд журналов): http://localhost:3000
+- MinIO Console: http://localhost:9001; S3: http://localhost:9000
 
 PostgreSQL 17 запускается с именованным томом. Одноразовый сервис `migrate`
-выполняет Alembic upgrade и идемпотентный импорт курса до запуска API/бота.
+выполняет Alembic upgrade, идемпотентный импорт курса и публикацию приватного
+снимка в MinIO до запуска API/бота. Образ MinIO собирается из фиксированных
+официальных исходников (первая сборка может занять несколько минут). Loki и Promtail собирают журналы контейнеров;
+Grafana автоматически получает источник и дашборд. Все данные сохраняются в
+именованных томах. Подробнее: [журналы и S3](docs/observability-storage.md).
 При выключенном токене бот корректно завершает работу. Для обновления учебных
 материалов: `docker compose run --rm migrate`.
 
@@ -103,6 +109,7 @@ npm run build
 - `frontend/` — Vue 3, TypeScript, Vite, Pinia, Vue Router; API-типы из OpenAPI.
 - `bot/` — Aiogram-адаптер, использует те же сервисы, что и API.
 - `content/` — оригинальные JSON-материалы курса и словаря.
+- `infra/` — Loki, Promtail, Grafana и политика приватного S3-бакета MinIO.
 - `pyproject.toml`, `uv.lock` в корне; MetaORM скачивается из Git,
   исходники в рабочем дереве eng_bot не дублируются.
 

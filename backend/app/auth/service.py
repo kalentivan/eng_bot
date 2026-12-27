@@ -2,12 +2,13 @@
 
 from uuid import UUID
 
-from backend.app.auth.schemas import Session, UserView
-from backend.app.auth.security import InvalidAuth, issue_token, validate_init_data, verify_token
-from backend.app.core.config import Settings
-from backend.app.core.errors import NotFound
-from backend.app.users.models import User
-from backend.app.users.service import UserService
+from app.auth.schemas import Session, UserView
+from app.auth.security import InvalidAuth, issue_token, validate_init_data, verify_token
+from app.core.config import Settings
+from app.core.errors import NotFound
+from app.core.logging import logger
+from app.users.models import User
+from app.users.service import UserService
 
 
 class AuthService:
@@ -16,6 +17,7 @@ class AuthService:
         self.settings = settings
 
     def _session(self, user: User) -> Session:
+        logger.bind(user_id=user.id).info("Сессия пользователя выдана")
         return Session(
             access_token=issue_token(
                 user.id, self.settings.session_secret.get_secret_value(), self.settings.session_ttl

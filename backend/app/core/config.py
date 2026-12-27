@@ -16,6 +16,15 @@ class Settings(BaseSettings):
     webapp_url: str = ""
     content_dir: Path = Path(__file__).resolve().parents[3] / "content"
     cors_origins: list[str] = []
+    log_level: str = "INFO"
+    log_format: str = "console"
+    health_log_mode: str = "off"
+    s3_enabled: bool = False
+    s3_endpoint_url: str = "http://localhost:9000"
+    s3_bucket: str = "eng-materials"
+    s3_access_key: SecretStr = SecretStr("")
+    s3_secret_key: SecretStr = SecretStr("")
+    s3_region: str = "us-east-1"
 
     @model_validator(mode="after")
     def validate_security(self):
@@ -23,4 +32,10 @@ class Settings(BaseSettings):
             raise ValueError("DEV_AUTH требует APP_ENV=development")
         if len(self.session_secret.get_secret_value()) < 32:
             raise ValueError("SESSION_SECRET должен содержать не менее 32 символов")
+        if self.s3_enabled and not (
+            self.s3_access_key.get_secret_value() and self.s3_secret_key.get_secret_value()
+        ):
+            raise ValueError("Для S3_ENABLED нужны S3_ACCESS_KEY и S3_SECRET_KEY")
+        if self.log_format not in {"json", "console"}:
+            raise ValueError("LOG_FORMAT: json или console")
         return self
