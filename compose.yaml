@@ -7,8 +7,9 @@ x-backend: &backend
   environment:
     APP_ENV: ${APP_ENV:-production}
     DEV_AUTH: ${DEV_AUTH:-false}
-    DATABASE_URL: postgresql+asyncpg://eng:${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в .env}@postgres:5432/eng
-    SESSION_SECRET: ${SESSION_SECRET:?Укажите SESSION_SECRET в .env}
+    DATABASE_URL: postgresql+asyncpg://eng:${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в env/secrets.env}@postgres:5432/eng
+    SESSION_TTL: ${SESSION_TTL:-3600}
+    SESSION_SECRET: ${SESSION_SECRET:?Укажите SESSION_SECRET в env/secrets.env}
     TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
     WEBAPP_URL: ${WEBAPP_URL:-}
     BILLING_ENABLED: ${BILLING_ENABLED:-false}
@@ -36,8 +37,8 @@ x-backend: &backend
     S3_ENABLED: "true"
     S3_ENDPOINT_URL: http://minio:9000
     S3_BUCKET: eng-materials
-    S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Укажите S3_ACCESS_KEY в .env}
-    S3_SECRET_KEY: ${S3_SECRET_KEY:?Укажите S3_SECRET_KEY в .env}
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Укажите S3_ACCESS_KEY в env/secrets.env}
+    S3_SECRET_KEY: ${S3_SECRET_KEY:?Укажите S3_SECRET_KEY в env/secrets.env}
 x-logging: &docker-logging
   driver: json-file
   options:
@@ -73,7 +74,7 @@ services:
     environment:
       POSTGRES_DB: eng
       POSTGRES_USER: eng
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в env/secrets.env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -120,8 +121,8 @@ services:
     <<: *minio
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Укажите MINIO_ROOT_USER в .env}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Укажите MINIO_ROOT_PASSWORD в .env}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Укажите MINIO_ROOT_USER в env/config.env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Укажите MINIO_ROOT_PASSWORD в env/secrets.env}
     ports:
       - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
       - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
@@ -133,10 +134,10 @@ services:
     depends_on:
       minio: {condition: service_started}
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Укажите MINIO_ROOT_USER в .env}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Укажите MINIO_ROOT_PASSWORD в .env}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Укажите S3_ACCESS_KEY в .env}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:?Укажите S3_SECRET_KEY в .env}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Укажите MINIO_ROOT_USER в env/secrets.env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Укажите MINIO_ROOT_PASSWORD в env/secrets.env}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Укажите S3_ACCESS_KEY в env/secrets.env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Укажите S3_SECRET_KEY в env/secrets.env}
     entrypoint: ["/bin/sh", "/setup/init.sh"]
     volumes:
       - ./infra/minio:/setup:ro
@@ -164,7 +165,7 @@ services:
       loki: {condition: service_started}
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Укажите GRAFANA_ADMIN_PASSWORD в .env}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Укажите GRAFANA_ADMIN_PASSWORD в env/secrets.env}
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_USERS_ALLOW_SIGN_UP: "false"
     ports:

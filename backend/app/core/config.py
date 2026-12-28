@@ -6,7 +6,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Compose и uv загружают файлы окружения явно; тесты не читают локальные секреты.
+    model_config = SettingsConfigDict(extra="ignore")
     app_env: str = "production"
     dev_auth: bool = False
     database_url: str = "postgresql+asyncpg://eng:eng@localhost:5432/eng"

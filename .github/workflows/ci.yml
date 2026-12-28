@@ -100,15 +100,15 @@ jobs:
           AI_PROVIDER: demo
           TTS_ENABLED: 'true'
         run: |
-          docker compose config --quiet
-          docker compose up -d --build api frontend
+          docker compose --env-file env/config.env config --quiet
+          docker compose --env-file env/config.env up -d --build api frontend
           python infra/smoke_application.py
-          docker compose run --rm --no-deps bot
+          docker compose --env-file env/config.env run --rm --no-deps bot
       - name: Диагностика полного запуска
         if: failure()
         run: |
-          if [ -n "$(docker compose ls -q | grep '^eng-trainer$' || true)" ]; then
-            docker compose logs --tail=80 api frontend migrate minio-init || true
+          if [ -n "$(docker compose --env-file env/config.env ls -q | grep '^eng-trainer$' || true)" ]; then
+            docker compose --env-file env/config.env logs --tail=80 api frontend migrate minio-init || true
           fi
         env:
           METAORM_GITHUB_TOKEN: placeholder-for-config-only
@@ -120,7 +120,7 @@ jobs:
           GRAFANA_ADMIN_PASSWORD: ci-grafana-admin-password
       - name: Остановка полного стека
         if: always()
-        run: docker compose down -v
+        run: docker compose --env-file env/config.env down -v
         env:
           METAORM_GITHUB_TOKEN: placeholder-for-config-only
           POSTGRES_PASSWORD: ci-postgres-test-only
@@ -176,14 +176,14 @@ jobs:
           python infra/smoke_litellm.py
       - name: Запуск отдельного Docker-контейнера LiteLLM без БД
         run: |
-          docker compose --profile llm config --quiet
-          docker compose --profile llm up -d --wait --wait-timeout 120 litellm
+          docker compose --env-file env/config.env --profile llm config --quiet
+          docker compose --env-file env/config.env --profile llm up -d --wait --wait-timeout 120 litellm
       - name: Диагностика LiteLLM
         if: failure()
-        run: docker compose --profile llm logs --tail=80 litellm || true
+        run: docker compose --env-file env/config.env --profile llm logs --tail=80 litellm || true
       - name: Остановка тестового LiteLLM
         if: always()
-        run: docker compose --profile llm down -v
+        run: docker compose --env-file env/config.env --profile llm down -v
   infrastructure:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -221,7 +221,7 @@ jobs:
           python infra/smoke_s3.py
       - name: Диагностика инфраструктуры
         if: failure()
-        run: docker compose logs --tail=100 minio minio-init loki promtail grafana
+        run: docker compose --env-file env/config.env logs --tail=100 minio minio-init loki promtail grafana
       - name: Остановка тестового окружения
         if: always()
-        run: docker compose down -v
+        run: docker compose --env-file env/config.env down -v

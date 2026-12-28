@@ -1,12 +1,20 @@
 #!/bin/sh
 # Сквозная проверка инфраструктуры без доступа к приватной MetaORM.
 set -eu
-docker compose build minio
-docker compose up -d --no-build minio loki promtail grafana
-docker compose run --rm --no-deps minio-init
-docker compose run --rm --no-deps minio-init
+# CI передаёт тестовые секреты через окружение; локально читаем отдельный файл.
+compose() {
+  if [ -f env/secrets.env ]; then
+    docker compose --env-file env/config.env --env-file env/secrets.env "$@"
+  else
+    docker compose --env-file env/config.env "$@"
+  fi
+}
+compose build minio
+compose up -d --no-build minio loki promtail grafana
+compose run --rm --no-deps minio-init
+compose run --rm --no-deps minio-init
 # Проверяем права прикладного пользователя, запись, чтение и удаление.
-docker compose run --rm --no-deps --entrypoint /bin/sh minio-init -ec '
+compose run --rm --no-deps --entrypoint /bin/sh minio-init -ec '
   mc alias set app http://minio:9000 "$S3_ACCESS_KEY" "$S3_SECRET_KEY" >/dev/null
   printf "test-s3" | mc pipe app/eng-materials/smoke-test >/dev/null
   test "$(mc cat app/eng-materials/smoke-test)" = test-s3
@@ -23,8 +31,8 @@ docker run -d --name eng-log-smoke \
   --entrypoint /bin/sh eng-trainer-minio:2025-10-15 \
   -c 'sleep 10; echo "{\"level\":\"WARNING\",\"message\":\"smoke-compose\",\"trace_id\":\"smoke-trace\"}"; sleep 90'
 trap 'docker rm -f eng-log-smoke >/dev/null 2>&1 || true' EXIT
-grafana="http://127.0.0.1:${GRAFANA_PORT:-3000}"
-auth="${GRAFANA_ADMIN_USER:-admin}:$GRAFANA_ADMIN_PASSWORD"
+grafana="http://$(compose port grafana 3000)"
+auth="$(compose exec -T grafana sh -c 'printf "%s:%s" "$GF_SECURITY_ADMIN_USER" "$GF_SECURITY_ADMIN_PASSWORD"')"
 attempt=0
 until curl -fsS --user "$auth" "$grafana/api/dashboards/uid/eng-trainer-logs" >/dev/null 2>&1; do
   attempt=$((attempt + 1))

@@ -1,6 +1,5 @@
 .env
 .env.*
-!.env.example
 .private/
 __pycache__/
 *.py[cod]
@@ -14,3 +13,8 @@ dist/
 
 # Локальные модели распознавания
 /models/
+
+# Только общие настройки и шаблон хранятся в Git.
+/env/*
+!/env/config.env
+!/env/secrets.env.example

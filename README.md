@@ -14,8 +14,8 @@
 Требуются Docker Desktop/Engine с Compose v2 и доступ на чтение к приватной библиотеке
 [MetaORM](https://github.com/kalentivan/metaorm). Backend использует **uv**, а не pip.
 
-1. Скопируйте `.env.example` в `.env`; замените все демонстрационные секреты
-   случайными значениями (для пароля PostgreSQL используйте hex без спецсимволов).
+1. Общие параметры находятся в `env/config.env`. Скопируйте `env/secrets.env.example` в `env/secrets.env` и заполните обязательные секреты
+   случайными значениями (для пароля PostgreSQL используйте hex без спецсимволов). Обязательны POSTGRES_PASSWORD, SESSION_SECRET, MINIO_ROOT_PASSWORD, S3_SECRET_KEY и GRAFANA_ADMIN_PASSWORD.
    Генерация каждого значения: `uv run --no-project python -c "import secrets; print(secrets.token_hex(32))"`.
 2. В терминале задайте **METAORM_GITHUB_TOKEN** — GitHub-токен только для чтения
    содержимого репозитория metaorm. Он передаётся при сборке как BuildKit secret
@@ -23,7 +23,7 @@
 3. Запустите:
 
 ```bash
-docker compose up --build
+docker compose --env-file env/config.env --env-file env/secrets.env up --build
 ```
 
 - Приложение: http://localhost:8080
@@ -40,7 +40,7 @@ PostgreSQL 17 запускается с именованным томом. Од�
 Grafana автоматически получает источник и дашборд. Все данные сохраняются в
 именованных томах. Подробнее: [журналы и S3](docs/observability-storage.md).
 При выключенном токене бот корректно завершает работу. Для обновления учебных
-материалов: `docker compose run --rm migrate`.
+материалов: `docker compose --env-file env/config.env --env-file env/secrets.env run --rm migrate`.
 
 Не используйте `DEV_AUTH=true` на публичном сервере; этот режим работает только
 при `APP_ENV=development`. Порты опубликованы только на localhost. Для Telegram
@@ -58,13 +58,12 @@ uv lock --check
 ```
 
 Укажите `DATABASE_URL=postgresql+asyncpg://eng:пароль@localhost:5432/eng`
-в локальной `.env` (БД и роль должны существовать). Используйте шаблон `.env.example`,
-включая `PYTHONPATH=.`. Команды из корня:
+в локальном `env/secrets.env` (БД и роль должны существовать). `PYTHONPATH=.` уже задан в `env/config.env`. Команды из корня:
 
 ```bash
-uv run --env-file .env alembic upgrade head
-uv run --env-file .env python -m backend.app.core.seed
-uv run --env-file .env uvicorn backend.app.main:create_app --factory --port 8000
+uv run --env-file env/config.env --env-file env/secrets.env alembic upgrade head
+uv run --env-file env/config.env --env-file env/secrets.env python -m backend.app.core.seed
+uv run --env-file env/config.env --env-file env/secrets.env uvicorn backend.app.main:create_app --factory --port 8000
 ```
 
 Для локальной озвучки установите eSpeak NG и задайте `TTS_ENABLED=true`. Если
@@ -79,7 +78,7 @@ npm ci
 npm run dev
 ```
 
-Vite проксирует `/api` в локальный API. Бот: `uv run --env-file .env python -m bot.main`
+Vite проксирует `/api` в локальный API. Бот: `uv run --env-file env/config.env --env-file env/secrets.env python -m bot.main`
 из корня (опционально). В production отдельный веб-сайт поддерживает Telegram OIDC
 (см. настройку подписок); браузерный деморежим доступен локально.
 
@@ -90,7 +89,7 @@ Vite проксирует `/api` в локальный API. Бот: `uv run --en
   `AI_PROVIDER=litellm`, задайте `LLM_MODEL`, `LLM_API_BASE`,
   `LLM_API_KEY` (ключ внешнего провайдера) и отдельный
   `LITELLM_MASTER_KEY=sk-...` (внутренний секрет), затем запустите
-  `docker compose --profile llm up --build`. Профиль не нужен для демо. Старые `AI_PROVIDER=compatible`,
+  `docker compose --env-file env/config.env --env-file env/secrets.env --profile llm up --build`. Профиль не нужен для демо. Старые `AI_PROVIDER=compatible`,
   `AI_BASE_URL` и `AI_API_KEY` заменены настройками выше.
   Backend обращается только к LiteLLM, фиксированный алиас `eng-chat`,
   без БД, очередей и streaming. До трёх попыток суммарно при временных
@@ -163,7 +162,7 @@ OIDC (один и тот же Telegram ID). В Mini App нет ссылки на
    Перед включением перенести только необходимые рабочие данные, не тестовые счета.
 5. Если подтверждён полный возврат через кабинет провайдера, отразить его
    в журнале приложения:
-   `docker compose exec api python -m backend.app.billing.reconcile --invoice 123 --confirmed-full-refund`.
+   `docker compose --env-file env/config.env --env-file env/secrets.env exec api python -m backend.app.billing.reconcile --invoice 123 --confirmed-full-refund`.
    Команда не перечисляет деньги, а исключает уже возвращённый платёж из срока доступа.
    Частичные возвраты и автоматическая сверка возвратов пока не реализованы.
 
@@ -175,7 +174,7 @@ OIDC (один и тот же Telegram ID). В Mini App нет ссылки на
 ```bash
 uv run ruff check backend/app backend/tests bot
 uv run pytest -q
-uv run --env-file .env alembic check
+uv run --env-file env/config.env --env-file env/secrets.env alembic check
 cd frontend
 npm run build
 ```
@@ -194,7 +193,7 @@ npm run build
 Для обновления контракта (не меняйте без согласования):
 
 ```bash
-uv run --env-file .env python -m backend.app.core.export_openapi
+uv run --env-file env/config.env --env-file env/secrets.env python -m backend.app.core.export_openapi
 cd frontend
 npm run generate:api
 npm run build
@@ -215,3 +214,11 @@ npm run build
 Контракты: [ADR](docs/decisions/0001-architecture.md) · [Модель данных](docs/data-model.md)
 · [API](docs/openapi-contract.md) · [Формат материалов](docs/content-format.md)
 · [План агентов](docs/CODEX_PROMPTS.md)
+
+## Файлы окружения
+
+- `env/config.env` — общие параметры, версия хранится в Git.
+- `env/secrets.env.example` — шаблон без реальных секретов. Один раз скопируйте его в `env/secrets.env` (в Windows PowerShell: `Copy-Item env/secrets.env.example env/secrets.env`). Рабочий файл исключён из Git и Docker build context. Не перезаписывайте его при обновлении проекта.
+- Если раньше использовали корневой `.env`, перенесите общие настройки в `env/config.env`, а действующие пароли, токены и при необходимости DATABASE_URL — в `env/secrets.env`. **Не меняйте действующий пароль PostgreSQL без синхронного обновления роли в существующей БД.** После проверки удалите старый локальный файл; не коммитьте его.
+- Compose и uv получают оба файла явно, переменные терминала имеют приоритет. Для локального Python используйте `uv run --env-file env/config.env --env-file env/secrets.env ...`; тесты и CI могут передавать окружение напрямую, без пользовательского файла секретов.
+- Токен чтения MetaORM `METAORM_GITHUB_TOKEN` по-прежнему задаётся в терминале как BuildKit secret.

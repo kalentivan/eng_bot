@@ -39,11 +39,11 @@ async def save(user_id, word_id):
   идентификаторы пользователя или запроса как метки высокой кардинальности.
 - Loki: TSDB v13, файловый том, TTL 7 суток. Docker: до 3 файлов по 10 МБ на
   контейнер. Быстро завершившиеся одноразовые контейнеры могут не попасть в
-  Docker discovery; их исходный журнал доступен через `docker compose logs migrate minio-init`.
+  Docker discovery; их исходный журнал доступен через `docker compose --env-file env/config.env --env-file env/secrets.env logs migrate minio-init`.
 
 ### Просмотр
 
-Grafana: http://localhost:3000 (учётная запись из `.env`). Дашборд
+Grafana: http://localhost:3000 (учётная запись из `env/secrets.env`). Дашборд
 **English Trainer → English Trainer — журналы** создаётся автоматически.
 Панели: число сообщений, ошибки/предупреждения, общая лента, лента ошибок.
 Фильтры по сервису и тексту. Примеры запросов Explore:
@@ -94,16 +94,16 @@ MinIO Console: http://localhost:9001, административная учёт�
 ## Проверка на хосте с Docker
 
 ```bash
-docker compose up --build -d
-docker compose ps -a
-docker compose logs migrate minio-init
+docker compose --env-file env/config.env --env-file env/secrets.env up --build -d
+docker compose --env-file env/config.env --env-file env/secrets.env ps -a
+docker compose --env-file env/config.env --env-file env/secrets.env logs migrate minio-init
 curl -f http://localhost:8000/ready
 ```
 
 Откройте Grafana, выберите сервис api, выполните запрос к Swagger/приложению:
 должны появиться записи с полем trace_id. В консоли MinIO проверьте наличие
 `curriculum/current.json` и двух версионных объектов. Повторный запуск
-`docker compose run --rm migrate` не создаёт дубликаты ключей.
+`docker compose --env-file env/config.env --env-file env/secrets.env run --rm migrate` не создаёт дубликаты ключей.
 
 ## Фактические проверки
 
