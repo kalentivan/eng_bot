@@ -1,0 +1,187 @@
+name: eng-trainer
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.back
+    secrets: [metaorm_token]
+  environment:
+    APP_ENV: ${APP_ENV:-production}
+    DEV_AUTH: ${DEV_AUTH:-false}
+    DATABASE_URL: postgresql+asyncpg://eng:${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в env/secrets.env}@postgres:5432/eng
+    SESSION_TTL: ${SESSION_TTL:-3600}
+    SESSION_SECRET: ${SESSION_SECRET:?Укажите SESSION_SECRET в env/secrets.env}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    WEBAPP_URL: ${WEBAPP_URL:-}
+    BILLING_ENABLED: ${BILLING_ENABLED:-false}
+    BILLING_TEST_MODE: ${BILLING_TEST_MODE:-false}
+    BILLING_WEB_ORIGIN: ${BILLING_WEB_ORIGIN:-}
+    TELEGRAM_LOGIN_CLIENT_ID: ${TELEGRAM_LOGIN_CLIENT_ID:-}
+    TELEGRAM_LOGIN_CLIENT_SECRET: ${TELEGRAM_LOGIN_CLIENT_SECRET:-}
+    ROBOKASSA_MERCHANT_LOGIN: ${ROBOKASSA_MERCHANT_LOGIN:-}
+    ROBOKASSA_PASSWORD1: ${ROBOKASSA_PASSWORD1:-}
+    ROBOKASSA_PASSWORD2: ${ROBOKASSA_PASSWORD2:-}
+    CONTENT_DIR: /workspace/content
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    LOG_FORMAT: json
+    HEALTH_LOG_MODE: "off"
+    AI_PROVIDER: ${AI_PROVIDER:-disabled}
+    LITELLM_BASE_URL: http://litellm:4000/v1
+    LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+    LLM_MODEL: ${LLM_MODEL:-openrouter/google/gemini-2.5-flash-lite}
+    AI_DAILY_LIMIT: ${AI_DAILY_LIMIT:-20}
+    AI_MINUTE_LIMIT: ${AI_MINUTE_LIMIT:-6}
+    STT_ENABLED: ${STT_ENABLED:-true}
+    STT_MODEL_PATH: /opt/models/vosk-model-small-ru-0.22
+    TTS_ENABLED: ${TTS_ENABLED:-true}
+    WRITTEN_LIMIT_SECONDS: ${WRITTEN_LIMIT_SECONDS:-5}
+    S3_ENABLED: "true"
+    S3_ENDPOINT_URL: http://minio:9000
+    S3_BUCKET: eng-materials
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Укажите S3_ACCESS_KEY в env/secrets.env}
+    S3_SECRET_KEY: ${S3_SECRET_KEY:?Укажите S3_SECRET_KEY в env/secrets.env}
+x-logging: &docker-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+x-minio: &minio
+  image: eng-trainer-minio:2025-10-15
+  build:
+    context: infra/minio
+services:
+  litellm:
+    # Не запускается в деморежиме, не имеет внешних портов или БД.
+    profiles: [llm]
+    image: ghcr.io/berriai/litellm:v1.112.3
+    logging: *docker-logging
+    command: ["--config", "/app/config.yaml", "--port", "4000", "--host", "0.0.0.0"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-openrouter/google/gemini-2.5-flash-lite}
+      LLM_API_BASE: ${LLM_API_BASE:-https://openrouter.ai/api/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+    volumes:
+      - ./infra/litellm/config.yaml:/app/config.yaml:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  postgres:
+    logging: *docker-logging
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: eng
+      POSTGRES_USER: eng
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в env/secrets.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eng -d eng"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    logging: *docker-logging
+    <<: *backend
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
+    command: ["sh", "-c", "alembic upgrade head && python -m backend.app.core.seed"]
+  api:
+    logging: *docker-logging
+    <<: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  frontend:
+    logging: *docker-logging
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.front
+    depends_on:
+      api: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+  bot:
+    logging: *docker-logging
+    <<: *backend
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    command: ["python", "-m", "bot.main"]
+  minio:
+    logging: *docker-logging
+    <<: *minio
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Укажите MINIO_ROOT_USER в env/config.env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Укажите MINIO_ROOT_PASSWORD в env/secrets.env}
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9000}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - minio-data:/data
+  minio-init:
+    logging: *docker-logging
+    <<: *minio
+    depends_on:
+      minio: {condition: service_started}
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Укажите MINIO_ROOT_USER в env/secrets.env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Укажите MINIO_ROOT_PASSWORD в env/secrets.env}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Укажите S3_ACCESS_KEY в env/secrets.env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Укажите S3_SECRET_KEY в env/secrets.env}
+    entrypoint: ["/bin/sh", "/setup/init.sh"]
+    volumes:
+      - ./infra/minio:/setup:ro
+  loki:
+    logging: *docker-logging
+    image: grafana/loki:3.5.0
+    command: ["-config.file=/etc/loki/config.yaml"]
+    volumes:
+      - ./infra/loki/config.yaml:/etc/loki/config.yaml:ro
+      - loki-data:/loki
+  promtail:
+    logging: *docker-logging
+    image: grafana/promtail:3.5.0
+    command: ["-config.file=/etc/promtail/config.yaml"]
+    depends_on:
+      loki: {condition: service_started}
+    volumes:
+      - ./infra/promtail/config.yaml:/etc/promtail/config.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - promtail-positions:/positions
+  grafana:
+    logging: *docker-logging
+    image: grafana/grafana:12.1.1
+    depends_on:
+      loki: {condition: service_started}
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Укажите GRAFANA_ADMIN_PASSWORD в env/secrets.env}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  pgdata:
+  minio-data:
+  loki-data:
+  promtail-positions:
+  grafana-data:
+
+secrets:
+  metaorm_token:
+    environment: METAORM_GITHUB_TOKEN

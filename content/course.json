@@ -1,0 +1,409 @@
+{
+  "slug": "english-starter",
+  "title": "Английский с нуля",
+  "lessons": [
+    {
+      "key": "to-be",
+      "position": 1,
+      "title": "Глагол to be",
+      "summary": "Как сказать, кто мы, где находимся и как себя чувствуем.",
+      "published": true,
+      "blocks": [
+        {
+          "type": "theory",
+          "title": "Зачем нужен to be",
+          "text": "В английском предложении обычно нужен глагол. Когда мы описываем человека, состояние или место, часто используем am, is или are. Например: I am happy — Я рад. They are at home — Они дома."
+        },
+        {
+          "type": "table",
+          "title": "Формы в настоящем времени",
+          "columns": [
+            "Подлежащее",
+            "Форма",
+            "Пример"
+          ],
+          "rows": [
+            [
+              "I",
+              "am",
+              "I am ready."
+            ],
+            [
+              "he / she / it",
+              "is",
+              "She is a student."
+            ],
+            [
+              "you / we / they",
+              "are",
+              "We are here."
+            ]
+          ]
+        },
+        {
+          "type": "diagram",
+          "title": "Порядок слов",
+          "text": "Утверждение: подлежащее → am / is / are → дополнение. Отрицание: подлежащее → am / is / are → not. Вопрос: Am / Is / Are → подлежащее → дополнение?"
+        },
+        {
+          "type": "example",
+          "title": "Сокращения и вопросы",
+          "text": "I'm tired. She isn't tired. We're at home. Are you ready? Yes, I am. В кратком утвердительном ответе не сокращаем Yes, I am до Yes, I'm."
+        },
+        {
+          "type": "theory",
+          "title": "Важно",
+          "text": "В отрицании частица not стоит после формы to be. В обычном вопросе форму to be ставим перед подлежащим; do/does для такого вопроса не нужны."
+        },
+        {
+          "type": "quiz",
+          "title": "Проверь себя",
+          "text": "Выбери форму или напиши фразу на английском."
+        },
+        {
+          "type": "vocabulary",
+          "title": "Слова для практики",
+          "text": "ready, happy, tired, student, home, here, busy, friend."
+        },
+        {
+          "type": "voice-training",
+          "title": "Голосовая практика",
+          "text": "Послушайте задание и ответ, не записывая голос. Выберите направление в аудиотренажёре."
+        }
+      ],
+      "exercises": [
+        {
+          "key": "i-am",
+          "kind": "choice",
+          "prompt": "I ___ ready.",
+          "accepted_answers": [
+            "am"
+          ],
+          "explanation": "С I употребляется am.",
+          "options": [
+            "am",
+            "is",
+            "are"
+          ]
+        },
+        {
+          "key": "she-is",
+          "kind": "choice",
+          "prompt": "She ___ a student.",
+          "accepted_answers": [
+            "is"
+          ],
+          "explanation": "С she употребляется is.",
+          "options": [
+            "am",
+            "is",
+            "are"
+          ]
+        },
+        {
+          "key": "they-are",
+          "kind": "choice",
+          "prompt": "They ___ at home.",
+          "accepted_answers": [
+            "are"
+          ],
+          "explanation": "С they употребляется are.",
+          "options": [
+            "am",
+            "is",
+            "are"
+          ]
+        },
+        {
+          "key": "negation",
+          "kind": "choice",
+          "prompt": "We ___ not busy.",
+          "accepted_answers": [
+            "are"
+          ],
+          "explanation": "С we употребляется are, затем not.",
+          "options": [
+            "am",
+            "is",
+            "are"
+          ]
+        },
+        {
+          "key": "question",
+          "kind": "choice",
+          "prompt": "___ he here?",
+          "accepted_answers": [
+            "Is"
+          ],
+          "explanation": "В вопросе с he форма is ставится первой.",
+          "options": [
+            "Am",
+            "Is",
+            "Are"
+          ]
+        },
+        {
+          "key": "you",
+          "kind": "text",
+          "prompt": "You ___ my friend.",
+          "accepted_answers": [
+            "are"
+          ],
+          "explanation": "С you употребляется are.",
+          "options": []
+        },
+        {
+          "key": "it",
+          "kind": "text",
+          "prompt": "It ___ cold.",
+          "accepted_answers": [
+            "is"
+          ],
+          "explanation": "С it употребляется is.",
+          "options": []
+        },
+        {
+          "key": "i-not",
+          "kind": "phrase",
+          "prompt": "Я не устал.",
+          "accepted_answers": [
+            "I am not tired",
+            "I'm not tired"
+          ],
+          "explanation": "После am ставим not.",
+          "options": []
+        },
+        {
+          "key": "she-happy",
+          "kind": "phrase",
+          "prompt": "Она счастлива.",
+          "accepted_answers": [
+            "She is happy",
+            "She's happy"
+          ],
+          "explanation": "She + is + happy.",
+          "options": []
+        },
+        {
+          "key": "we-here",
+          "kind": "phrase",
+          "prompt": "Мы здесь.",
+          "accepted_answers": [
+            "We are here",
+            "We're here"
+          ],
+          "explanation": "We + are + here.",
+          "options": []
+        },
+        {
+          "key": "ready",
+          "kind": "phrase",
+          "prompt": "Ты готов?",
+          "accepted_answers": [
+            "Are you ready"
+          ],
+          "explanation": "Вопрос начинается с are.",
+          "options": []
+        },
+        {
+          "key": "at-home",
+          "kind": "phrase",
+          "prompt": "Они дома.",
+          "accepted_answers": [
+            "They are at home",
+            "They're at home"
+          ],
+          "explanation": "They + are + at home.",
+          "options": []
+        },
+        {
+          "key": "busy",
+          "kind": "phrase",
+          "prompt": "Он занят.",
+          "accepted_answers": [
+            "He is busy",
+            "He's busy"
+          ],
+          "explanation": "He + is + busy.",
+          "options": []
+        },
+        {
+          "key": "friend",
+          "kind": "phrase",
+          "prompt": "Он мой друг.",
+          "accepted_answers": [
+            "He is my friend",
+            "He's my friend"
+          ],
+          "explanation": "He + is + my friend.",
+          "options": []
+        },
+        {
+          "key": "not-cold",
+          "kind": "phrase",
+          "prompt": "Здесь не холодно.",
+          "accepted_answers": [
+            "It is not cold here",
+            "It isn't cold here",
+            "It's not cold here"
+          ],
+          "explanation": "It is not cold here.",
+          "options": []
+        }
+      ],
+      "words": [
+        "ready",
+        "happy",
+        "tired",
+        "student",
+        "home",
+        "here",
+        "busy",
+        "friend",
+        "cold",
+        "I",
+        "you",
+        "he",
+        "she",
+        "we",
+        "they"
+      ],
+      "video_url": null
+    },
+    {
+      "key": "pronouns",
+      "position": 2,
+      "title": "Местоимения и притяжательные формы",
+      "summary": "I, you, he, she; my, your, his, her.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "articles",
+      "position": 3,
+      "title": "Артикли и существительные",
+      "summary": "A, an, the; исчисляемые и неисчисляемые существительные.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "present-simple",
+      "position": 4,
+      "title": "Present Simple",
+      "summary": "Привычки, факты, расписание; вопросы и отрицания.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "present-continuous",
+      "position": 5,
+      "title": "Present Continuous",
+      "summary": "Действия в процессе и временные ситуации.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "past-simple",
+      "position": 6,
+      "title": "Past Simple",
+      "summary": "Завершённые события в прошлом.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "past-continuous",
+      "position": 7,
+      "title": "Past Continuous",
+      "summary": "Действия в процессе в прошлом.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "present-perfect",
+      "position": 8,
+      "title": "Present Perfect",
+      "summary": "Опыт, результат и незавершённый период.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "future",
+      "position": 9,
+      "title": "Будущее",
+      "summary": "Will, going to и планы.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "modal",
+      "position": 10,
+      "title": "Модальные глаголы",
+      "summary": "Can, must, should, may.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "quantifiers",
+      "position": 11,
+      "title": "Количество",
+      "summary": "Some, any, much, many, a few, a little.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "comparatives",
+      "position": 12,
+      "title": "Степени сравнения",
+      "summary": "Сравнение людей, предметов и событий.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "prepositions",
+      "position": 13,
+      "title": "Предлоги места и времени",
+      "summary": "At, in, on, under, next to.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "questions",
+      "position": 14,
+      "title": "Вопросы",
+      "summary": "Вопросительные слова и порядок слов.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "conditionals",
+      "position": 15,
+      "title": "Условные предложения",
+      "summary": "Реальные условия и возможные последствия.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    },
+    {
+      "key": "review",
+      "position": 16,
+      "title": "Повторение и разговор",
+      "summary": "Практика коротких диалогов и закрепление.",
+      "published": false,
+      "blocks": [],
+      "exercises": []
+    }
+  ]
+}

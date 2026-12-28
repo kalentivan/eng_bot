@@ -1,0 +1,24 @@
+# Один алиас для всех запросов. Ключ внешнего провайдера хранится только здесь.
+model_list:
+  - model_name: eng-chat
+    litellm_params:
+      model: os.environ/LLM_MODEL
+      api_base: os.environ/LLM_API_BASE
+      api_key: os.environ/LLM_API_KEY
+      timeout: 14
+      max_retries: 0
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  disable_spend_logs: true
+  store_model_in_db: false
+
+router_settings:
+  num_retries: 0
+  timeout: 14
+
+litellm_settings:
+  num_retries: 0
+  set_verbose: false
+  turn_off_message_logging: true
+  drop_params: true

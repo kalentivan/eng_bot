@@ -1,0 +1,562 @@
+[
+  {
+    "english": "I",
+    "russian": "я",
+    "example": ""
+  },
+  {
+    "english": "you",
+    "russian": "ты; вы",
+    "example": ""
+  },
+  {
+    "english": "he",
+    "russian": "он",
+    "example": ""
+  },
+  {
+    "english": "she",
+    "russian": "она",
+    "example": ""
+  },
+  {
+    "english": "it",
+    "russian": "оно; это",
+    "example": ""
+  },
+  {
+    "english": "we",
+    "russian": "мы",
+    "example": ""
+  },
+  {
+    "english": "they",
+    "russian": "они",
+    "example": ""
+  },
+  {
+    "english": "my",
+    "russian": "мой",
+    "example": ""
+  },
+  {
+    "english": "your",
+    "russian": "твой; ваш",
+    "example": ""
+  },
+  {
+    "english": "his",
+    "russian": "его",
+    "example": ""
+  },
+  {
+    "english": "her",
+    "russian": "её",
+    "example": ""
+  },
+  {
+    "english": "our",
+    "russian": "наш",
+    "example": ""
+  },
+  {
+    "english": "their",
+    "russian": "их",
+    "example": ""
+  },
+  {
+    "english": "ready",
+    "russian": "готовый",
+    "example": "I am ready."
+  },
+  {
+    "english": "happy",
+    "russian": "счастливый",
+    "example": "She is happy."
+  },
+  {
+    "english": "tired",
+    "russian": "уставший",
+    "example": "I am tired."
+  },
+  {
+    "english": "busy",
+    "russian": "занятый",
+    "example": "I am busy."
+  },
+  {
+    "english": "sad",
+    "russian": "грустный",
+    "example": ""
+  },
+  {
+    "english": "cold",
+    "russian": "холодный",
+    "example": ""
+  },
+  {
+    "english": "warm",
+    "russian": "тёплый",
+    "example": ""
+  },
+  {
+    "english": "hungry",
+    "russian": "голодный",
+    "example": ""
+  },
+  {
+    "english": "thirsty",
+    "russian": "испытывающий жажду",
+    "example": ""
+  },
+  {
+    "english": "good",
+    "russian": "хороший",
+    "example": ""
+  },
+  {
+    "english": "bad",
+    "russian": "плохой",
+    "example": ""
+  },
+  {
+    "english": "new",
+    "russian": "новый",
+    "example": ""
+  },
+  {
+    "english": "old",
+    "russian": "старый",
+    "example": ""
+  },
+  {
+    "english": "young",
+    "russian": "молодой",
+    "example": ""
+  },
+  {
+    "english": "big",
+    "russian": "большой",
+    "example": ""
+  },
+  {
+    "english": "small",
+    "russian": "маленький",
+    "example": ""
+  },
+  {
+    "english": "easy",
+    "russian": "лёгкий",
+    "example": ""
+  },
+  {
+    "english": "difficult",
+    "russian": "сложный",
+    "example": ""
+  },
+  {
+    "english": "friend",
+    "russian": "друг",
+    "example": "You are my friend."
+  },
+  {
+    "english": "student",
+    "russian": "студент; ученик",
+    "example": "He is a student."
+  },
+  {
+    "english": "teacher",
+    "russian": "учитель",
+    "example": ""
+  },
+  {
+    "english": "doctor",
+    "russian": "врач",
+    "example": ""
+  },
+  {
+    "english": "work",
+    "russian": "работа; работать",
+    "example": ""
+  },
+  {
+    "english": "home",
+    "russian": "дом",
+    "example": "We are at home."
+  },
+  {
+    "english": "school",
+    "russian": "школа",
+    "example": ""
+  },
+  {
+    "english": "office",
+    "russian": "офис",
+    "example": ""
+  },
+  {
+    "english": "room",
+    "russian": "комната",
+    "example": ""
+  },
+  {
+    "english": "house",
+    "russian": "дом; здание",
+    "example": ""
+  },
+  {
+    "english": "city",
+    "russian": "город",
+    "example": ""
+  },
+  {
+    "english": "country",
+    "russian": "страна",
+    "example": ""
+  },
+  {
+    "english": "street",
+    "russian": "улица",
+    "example": ""
+  },
+  {
+    "english": "park",
+    "russian": "парк",
+    "example": ""
+  },
+  {
+    "english": "shop",
+    "russian": "магазин",
+    "example": ""
+  },
+  {
+    "english": "book",
+    "russian": "книга",
+    "example": ""
+  },
+  {
+    "english": "pen",
+    "russian": "ручка",
+    "example": ""
+  },
+  {
+    "english": "table",
+    "russian": "стол",
+    "example": ""
+  },
+  {
+    "english": "chair",
+    "russian": "стул",
+    "example": ""
+  },
+  {
+    "english": "door",
+    "russian": "дверь",
+    "example": ""
+  },
+  {
+    "english": "window",
+    "russian": "окно",
+    "example": ""
+  },
+  {
+    "english": "phone",
+    "russian": "телефон",
+    "example": ""
+  },
+  {
+    "english": "computer",
+    "russian": "компьютер",
+    "example": ""
+  },
+  {
+    "english": "bag",
+    "russian": "сумка",
+    "example": ""
+  },
+  {
+    "english": "water",
+    "russian": "вода",
+    "example": ""
+  },
+  {
+    "english": "tea",
+    "russian": "чай",
+    "example": ""
+  },
+  {
+    "english": "coffee",
+    "russian": "кофе",
+    "example": ""
+  },
+  {
+    "english": "milk",
+    "russian": "молоко",
+    "example": ""
+  },
+  {
+    "english": "bread",
+    "russian": "хлеб",
+    "example": ""
+  },
+  {
+    "english": "apple",
+    "russian": "яблоко",
+    "example": ""
+  },
+  {
+    "english": "rice",
+    "russian": "рис",
+    "example": ""
+  },
+  {
+    "english": "food",
+    "russian": "еда",
+    "example": ""
+  },
+  {
+    "english": "breakfast",
+    "russian": "завтрак",
+    "example": ""
+  },
+  {
+    "english": "lunch",
+    "russian": "обед",
+    "example": ""
+  },
+  {
+    "english": "dinner",
+    "russian": "ужин",
+    "example": ""
+  },
+  {
+    "english": "morning",
+    "russian": "утро",
+    "example": ""
+  },
+  {
+    "english": "afternoon",
+    "russian": "день после полудня",
+    "example": ""
+  },
+  {
+    "english": "evening",
+    "russian": "вечер",
+    "example": ""
+  },
+  {
+    "english": "night",
+    "russian": "ночь",
+    "example": ""
+  },
+  {
+    "english": "today",
+    "russian": "сегодня",
+    "example": ""
+  },
+  {
+    "english": "tomorrow",
+    "russian": "завтра",
+    "example": ""
+  },
+  {
+    "english": "yesterday",
+    "russian": "вчера",
+    "example": ""
+  },
+  {
+    "english": "now",
+    "russian": "сейчас",
+    "example": ""
+  },
+  {
+    "english": "here",
+    "russian": "здесь",
+    "example": "They are here."
+  },
+  {
+    "english": "there",
+    "russian": "там",
+    "example": ""
+  },
+  {
+    "english": "always",
+    "russian": "всегда",
+    "example": ""
+  },
+  {
+    "english": "often",
+    "russian": "часто",
+    "example": ""
+  },
+  {
+    "english": "sometimes",
+    "russian": "иногда",
+    "example": ""
+  },
+  {
+    "english": "never",
+    "russian": "никогда",
+    "example": ""
+  },
+  {
+    "english": "go",
+    "russian": "идти; ехать",
+    "example": ""
+  },
+  {
+    "english": "come",
+    "russian": "приходить",
+    "example": ""
+  },
+  {
+    "english": "see",
+    "russian": "видеть",
+    "example": ""
+  },
+  {
+    "english": "hear",
+    "russian": "слышать",
+    "example": ""
+  },
+  {
+    "english": "speak",
+    "russian": "говорить",
+    "example": ""
+  },
+  {
+    "english": "read",
+    "russian": "читать",
+    "example": ""
+  },
+  {
+    "english": "write",
+    "russian": "писать",
+    "example": ""
+  },
+  {
+    "english": "learn",
+    "russian": "учиться; узнавать",
+    "example": ""
+  },
+  {
+    "english": "teach",
+    "russian": "обучать",
+    "example": ""
+  },
+  {
+    "english": "know",
+    "russian": "знать",
+    "example": ""
+  },
+  {
+    "english": "think",
+    "russian": "думать",
+    "example": ""
+  },
+  {
+    "english": "want",
+    "russian": "хотеть",
+    "example": ""
+  },
+  {
+    "english": "need",
+    "russian": "нуждаться",
+    "example": ""
+  },
+  {
+    "english": "like",
+    "russian": "нравиться",
+    "example": ""
+  },
+  {
+    "english": "love",
+    "russian": "любить",
+    "example": ""
+  },
+  {
+    "english": "eat",
+    "russian": "есть",
+    "example": ""
+  },
+  {
+    "english": "drink",
+    "russian": "пить",
+    "example": ""
+  },
+  {
+    "english": "sleep",
+    "russian": "спать",
+    "example": ""
+  },
+  {
+    "english": "walk",
+    "russian": "ходить пешком",
+    "example": ""
+  },
+  {
+    "english": "run",
+    "russian": "бегать",
+    "example": ""
+  },
+  {
+    "english": "help",
+    "russian": "помогать",
+    "example": ""
+  },
+  {
+    "english": "open",
+    "russian": "открывать",
+    "example": ""
+  },
+  {
+    "english": "close",
+    "russian": "закрывать",
+    "example": ""
+  },
+  {
+    "english": "start",
+    "russian": "начинать",
+    "example": ""
+  },
+  {
+    "english": "finish",
+    "russian": "заканчивать",
+    "example": ""
+  },
+  {
+    "english": "give",
+    "russian": "давать",
+    "example": ""
+  },
+  {
+    "english": "take",
+    "russian": "брать",
+    "example": ""
+  },
+  {
+    "english": "make",
+    "russian": "делать; создавать",
+    "example": ""
+  },
+  {
+    "english": "live",
+    "russian": "жить",
+    "example": ""
+  },
+  {
+    "english": "wait",
+    "russian": "ждать",
+    "example": ""
+  },
+  {
+    "english": "listen",
+    "russian": "слушать",
+    "example": ""
+  },
+  {
+    "english": "understand",
+    "russian": "понимать",
+    "example": ""
+  }
+]

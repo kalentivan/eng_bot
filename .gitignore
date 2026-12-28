@@ -1,0 +1,20 @@
+.env
+.env.*
+.private/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+*.sqlite3
+.coverage
+
+# Локальные модели распознавания
+/models/
+
+# Только общие настройки и шаблон хранятся в Git.
+/env/*
+!/env/config.env
+!/env/secrets.env.example

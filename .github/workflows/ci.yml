@@ -1,0 +1,227 @@
+name: Проверка MVP
+on:
+  push:
+    branches: [main, feat/architecture]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run generate:api && git diff --exit-code -- src/api/schema.d.ts
+      - run: npm run build
+  backend:
+    # Не передавать приватные секреты в PR из сторонних форков.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: .
+      DATABASE_URL: postgresql+asyncpg://eng:test@localhost:5432/eng_test
+      TEST_DATABASE_URL: postgresql+asyncpg://eng:test@localhost:5432/eng_test
+      SESSION_SECRET: ci-test-session-secret-not-for-production
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: eng
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: eng_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U eng -d eng_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.15'
+          enable-cache: true
+      - name: Установка зависимостей через uv
+        env:
+          METAORM_READ_TOKEN: ${{ secrets.METAORM_READ_TOKEN }}
+        run: |
+          if [ -z "$METAORM_READ_TOKEN" ]; then
+            echo "::error::Добавьте METAORM_READ_TOKEN с доступом на чтение к kalentivan/metaorm"
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/metaorm-askpass" <<'SH'
+          #!/bin/sh
+          case "$1" in
+            *Username*) echo x-access-token ;;
+            *) printf '%s\n' "$METAORM_READ_TOKEN" ;;
+          esac
+          SH
+          chmod 700 "$RUNNER_TEMP/metaorm-askpass"
+          GIT_ASKPASS="$RUNNER_TEMP/metaorm-askpass" GIT_TERMINAL_PROMPT=0 uv sync --locked
+          rm "$RUNNER_TEMP/metaorm-askpass"
+      - name: Линтинг
+        run: uv run --no-sync ruff check backend/app backend/tests bot
+      - name: Миграции PostgreSQL
+        run: |
+          uv run --no-sync alembic upgrade head
+          uv run --no-sync alembic check
+          uv run --no-sync alembic downgrade base
+          uv run --no-sync alembic upgrade head
+      - name: Тесты PostgreSQL
+        run: uv run --no-sync pytest -q
+      - name: Согласованность OpenAPI
+        run: uv run --no-sync python -m backend.app.core.export_openapi && git diff --exit-code -- docs/openapi.json
+      - name: Полный запуск Docker Compose и проверка приложения
+        env:
+          METAORM_GITHUB_TOKEN: ${{ secrets.METAORM_READ_TOKEN }}
+          POSTGRES_PASSWORD: ci-postgres-test-only
+          MINIO_ROOT_USER: engadmin
+          MINIO_ROOT_PASSWORD: ci-minio-admin-password
+          S3_ACCESS_KEY: engapp
+          S3_SECRET_KEY: ci-minio-service-password
+          GRAFANA_ADMIN_PASSWORD: ci-grafana-admin-password
+          APP_ENV: development
+          DEV_AUTH: 'true'
+          AI_PROVIDER: demo
+          TTS_ENABLED: 'true'
+        run: |
+          docker compose --env-file env/config.env config --quiet
+          docker compose --env-file env/config.env up -d --build api frontend
+          python infra/smoke_application.py
+          docker compose --env-file env/config.env run --rm --no-deps bot
+      - name: Диагностика полного запуска
+        if: failure()
+        run: |
+          if [ -n "$(docker compose --env-file env/config.env ls -q | grep '^eng-trainer$' || true)" ]; then
+            docker compose --env-file env/config.env logs --tail=80 api frontend migrate minio-init || true
+          fi
+        env:
+          METAORM_GITHUB_TOKEN: placeholder-for-config-only
+          POSTGRES_PASSWORD: ci-postgres-test-only
+          MINIO_ROOT_USER: engadmin
+          MINIO_ROOT_PASSWORD: ci-minio-admin-password
+          S3_ACCESS_KEY: engapp
+          S3_SECRET_KEY: ci-minio-service-password
+          GRAFANA_ADMIN_PASSWORD: ci-grafana-admin-password
+      - name: Остановка полного стека
+        if: always()
+        run: docker compose --env-file env/config.env down -v
+        env:
+          METAORM_GITHUB_TOKEN: placeholder-for-config-only
+          POSTGRES_PASSWORD: ci-postgres-test-only
+          MINIO_ROOT_USER: engadmin
+          MINIO_ROOT_PASSWORD: ci-minio-admin-password
+          S3_ACCESS_KEY: engapp
+          S3_SECRET_KEY: ci-minio-service-password
+          GRAFANA_ADMIN_PASSWORD: ci-grafana-admin-password
+  ai_voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONPATH: .
+      METAORM_GITHUB_TOKEN: placeholder-for-config-only
+      POSTGRES_PASSWORD: ci-postgres-test-only
+      SESSION_SECRET: ci-test-session-secret-not-for-production
+      MINIO_ROOT_USER: engadmin
+      MINIO_ROOT_PASSWORD: ci-minio-admin-password
+      S3_ACCESS_KEY: engapp
+      S3_SECRET_KEY: ci-minio-service-password
+      GRAFANA_ADMIN_PASSWORD: ci-grafana-admin-password
+      LITELLM_MASTER_KEY: sk-ci-smoke-not-real
+      LLM_MODEL: openai/gpt-4o-mini
+      LLM_API_BASE: http://127.0.0.1:1/v1
+      LLM_API_KEY: not-real
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.15'
+          enable-cache: true
+      - name: Модель и контрольная запись для локальной диктовки
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg unzip
+          mkdir -p "$RUNNER_TEMP/stt"
+          cd "$RUNNER_TEMP/stt"
+          curl -fsSL --retry 3 --max-time 120 https://alphacephei.com/vosk/models/vosk-model-small-ru-0.22.zip -o model.zip
+          echo "961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4  model.zip" | sha256sum -c -
+          unzip -q model.zip
+          curl -fsSL --retry 3 --max-time 60 https://huggingface.co/alphacep/vosk-model-small-ru/resolve/main/test.wav -o test.wav
+          echo "d6e768803b3bc3afcb08326677f3bb872c9beeed29af40d3579bcc14e74484f8  test.wav" | sha256sum -c -
+      - name: Реальная транскрибация WAV, WebM, Ogg и MP4
+        run: >
+          uv run --no-project --python 3.14
+          --with vosk==0.3.45 --with loguru==0.7.3
+          python infra/smoke_stt.py "$RUNNER_TEMP/stt/vosk-model-small-ru-0.22" "$RUNNER_TEMP/stt/test.wav"
+      - name: Настоящий LiteLLM и ретраи через тестовый провайдер
+        run: >
+          uv run --no-project --python 3.14
+          --with aiohttp==3.14.5 --with loguru==0.7.3
+          python infra/smoke_litellm.py
+      - name: Запуск отдельного Docker-контейнера LiteLLM без БД
+        run: |
+          docker compose --env-file env/config.env --profile llm config --quiet
+          docker compose --env-file env/config.env --profile llm up -d --wait --wait-timeout 120 litellm
+      - name: Диагностика LiteLLM
+        if: failure()
+        run: docker compose --env-file env/config.env --profile llm logs --tail=80 litellm || true
+      - name: Остановка тестового LiteLLM
+        if: always()
+        run: docker compose --env-file env/config.env --profile llm down -v
+  infrastructure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      METAORM_GITHUB_TOKEN: placeholder-for-config-only
+      POSTGRES_PASSWORD: example-for-config-only
+      SESSION_SECRET: ci-test-session-secret-not-for-production
+      MINIO_ROOT_USER: engadmin
+      MINIO_ROOT_PASSWORD: example-minio-admin-password
+      S3_ACCESS_KEY: engapp
+      S3_SECRET_KEY: example-minio-service-password
+      GRAFANA_ADMIN_PASSWORD: example-grafana-admin-password
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка стека хранилища и журналов
+        run: sh infra/smoke-compose.sh
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.15'
+      - name: Установка движка озвучки
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends espeak-ng
+      - name: Проверка Python S3-клиента и TTS на MinIO
+        env:
+          PYTHONPATH: .
+          S3_ENABLED: 'true'
+          S3_ENDPOINT_URL: http://127.0.0.1:9000
+          S3_SMOKE_TTS: 'true'
+        # Изолированная uv-среда с теми же версиями, без приватной MetaORM.
+        run: >
+          uv run --no-project --python 3.14
+          --with pydantic==2.13.4 --with pydantic-settings==2.15.0
+          --with aioboto3==15.5.0 --with botocore==1.40.61 --with loguru==0.7.3 --with aiohttp==3.14.5
+          python infra/smoke_s3.py
+      - name: Диагностика инфраструктуры
+        if: failure()
+        run: docker compose --env-file env/config.env logs --tail=100 minio minio-init loki promtail grafana
+      - name: Остановка тестового окружения
+        if: always()
+        run: docker compose --env-file env/config.env down -v

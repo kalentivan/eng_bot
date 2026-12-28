@@ -1,0 +1,154 @@
+{
+  "id": null,
+  "uid": "eng-trainer-logs",
+  "title": "English Trainer — журналы",
+  "tags": [
+    "eng-trainer"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Сервис",
+        "type": "query",
+        "datasource": {
+          "type": "loki",
+          "uid": "eng-loki"
+        },
+        "query": "label_values(service)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "search",
+        "label": "Поиск по тексту / trace_id",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "eng-loki"
+      },
+      "pluginVersion": "12.1.1",
+      "id": 1,
+      "type": "timeseries",
+      "title": "Поток логов по сервисам",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service) (count_over_time({job=\"eng-trainer\",service=~\"$service\"}[1m]))",
+          "legendFormat": "{{service}}"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "eng-loki"
+      },
+      "pluginVersion": "12.1.1",
+      "id": 2,
+      "type": "timeseries",
+      "title": "Ошибки и предупреждения приложения",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service, level) (count_over_time({job=\"eng-trainer\",service=~\"$service\",level=~\"WARNING|ERROR|CRITICAL\"}[1m]))",
+          "legendFormat": "{{service}} / {{level}}"
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "eng-loki"
+      },
+      "pluginVersion": "12.1.1",
+      "id": 3,
+      "type": "logs",
+      "title": "Журнал сервисов",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"eng-trainer\",service=~\"$service\"} |= ${search:doublequote}"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none"
+      }
+    },
+    {
+      "datasource": {
+        "type": "loki",
+        "uid": "eng-loki"
+      },
+      "pluginVersion": "12.1.1",
+      "id": 4,
+      "type": "logs",
+      "title": "Ошибки и предупреждения",
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"eng-trainer\",service=~\"$service\",level=~\"WARNING|ERROR|CRITICAL\"} |= ${search:doublequote}"
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending"
+      }
+    }
+  ]
+}
